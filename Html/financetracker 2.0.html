@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance & Savings Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+
+        body:not(.dark) {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden-screen {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased p-4 md:p-8 transition-colors duration-300">
+
+    <!-- Screen 0: Login -->
+    <div id="login-screen" class="max-w-md mx-auto mt-20 glass-card rounded-2xl p-8 fade-in flex flex-col items-center text-center">
+        <div class="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-3xl mb-6 shadow-inner">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h1 class="text-2xl font-bold mb-2">Login to FinTrack</h1>
+        <p class="text-slate-500 dark:text-slate-400 mb-8">Secure your financial data.</p>
+        
+        <form onsubmit="app.login(event)" class="w-full space-y-4">
+            <div>
+                <input type="text" id="login-name" placeholder="Your Name" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-medium text-slate-800 dark:text-slate-100">
+            </div>
+            <div>
+                <input type="password" id="login-pass" placeholder="Password" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-medium text-slate-800 dark:text-slate-100">
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl py-3 transition-colors shadow-lg shadow-emerald-200 dark:shadow-none mt-4">
+                Login
+            </button>
+        </form>
+    </div>
+
+    <!-- Screen 1: Setup -->
+    <div id="setup-screen" class="max-w-md mx-auto mt-20 glass-card rounded-2xl p-8 fade-in flex flex-col items-center text-center hidden-screen">
+        <div class="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-3xl mb-6 shadow-inner">
+            <i class="fas fa-wallet"></i>
+        </div>
+        <h1 class="text-2xl font-bold mb-2">Welcome to FinTrack</h1>
+        <p class="text-slate-500 dark:text-slate-400 mb-8">Let's set up your account preferences and initial balance.</p>
+        
+        <div class="w-full mb-4 text-left">
+            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1 pl-1">Preferred Currency</label>
+            <select id="currency-select" onchange="app.updateCurrencySymbolUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-semibold text-slate-800 dark:text-slate-100">
+                <option value="$">USD - US Dollar ($)</option>
+                <option value="€">EUR - Euro (€)</option>
+                <option value="£">GBP - British Pound (£)</option>
+                <option value="₹">INR - Indian Rupee (₹)</option>
+                <option value="¥">JPY - Japanese Yen (¥)</option>
+                <option value="C$">CAD - Canadian Dollar (C$)</option>
+                <option value="A$">AUD - Australian Dollar (A$)</option>
+                <option value="Fr">CHF - Swiss Franc (Fr)</option>
+                <option value="¥">CNY - Chinese Yuan (¥)</option>
+                <option value="S$">SGD - Singapore Dollar (S$)</option>
+                <option value="NZ$">NZD - New Zealand Dollar (NZ$)</option>
+                <option value="R">ZAR - South African Rand (R)</option>
+                <option value="R$">BRL - Brazilian Real (R$)</option>
+                <option value="₽">RUB - Russian Ruble (₽)</option>
+                <option value="₩">KRW - South Korean Won (₩)</option>
+                <option value="د.إ">AED - UAE Dirham (د.إ)</option>
+                <option value="﷼">SAR - Saudi Riyal (﷼)</option>
+            </select>
+        </div>
+
+        <div class="w-full mb-6 text-left">
+            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1 pl-1">Current Balance / Savings</label>
+            <div class="relative w-full">
+                <span id="setup-currency-symbol" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 font-semibold">$</span>
+                <input type="number" id="initial-balance" placeholder="0.00" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-8 pr-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-semibold text-lg text-slate-800 dark:text-slate-100" min="0" step="0.01">
+            </div>
+        </div>
+        
+        <p id="setup-error" class="text-rose-500 text-sm mb-4 hidden font-medium">Please enter a valid balance to continue.</p>
+        
+        <button onclick="app.startTracking()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl py-3 transition-colors shadow-lg shadow-emerald-200 dark:shadow-none">
+            Start Tracking
+        </button>
+    </div>
+
+    <!-- Screen 2: Dashboard -->
+    <div id="dashboard-screen" class="max-w-6xl mx-auto hidden-screen fade-in">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-2xl font-bold"><i class="fas fa-chart-pie text-emerald-500 mr-2"></i>FinTrack</h1>
+                <p id="user-greeting" class="text-slate-500 dark:text-slate-400 text-sm">Your financial overview</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="app.toggleTheme()" class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors shadow-sm">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+                <button onclick="app.resetApp()" class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors text-sm font-medium flex items-center">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Balance/Savings Card -->
+            <div class="glass-card rounded-2xl p-6 border-l-4 border-emerald-500 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 dark:text-slate-400 font-medium">Current Balance</p>
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400"><i class="fas fa-piggy-bank"></i></div>
+                </div>
+                <h2 id="display-balance" class="text-3xl font-bold mt-4">$0.00</h2>
+            </div>
+            
+            <!-- Total Income -->
+            <div class="glass-card rounded-2xl p-6 border-l-4 border-teal-500 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 dark:text-slate-400 font-medium">Income (30 Days)</p>
+                    <div class="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center text-teal-600 dark:text-teal-400"><i class="fas fa-hand-holding-usd"></i></div>
+                </div>
+                <h2 id="display-income" class="text-3xl font-bold mt-4">$0.00</h2>
+            </div>
+            
+            <!-- Today's Essentials -->
+            <div class="glass-card rounded-2xl p-6 border-l-4 border-blue-500 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 dark:text-slate-400 font-medium">Essential (30 Days)</p>
+                    <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400"><i class="fas fa-shopping-basket"></i></div>
+                </div>
+                <h2 id="display-essentials" class="text-3xl font-bold mt-4">$0.00</h2>
+            </div>
+
+            <!-- Total Wastage -->
+            <div class="glass-card rounded-2xl p-6 border-l-4 border-rose-500 flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <p class="text-slate-500 dark:text-slate-400 font-medium">Wastage (30 Days)</p>
+                    <div class="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><i class="fas fa-fire"></i></div>
+                </div>
+                <h2 id="display-wastage" class="text-3xl font-bold mt-4">$0.00</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Input Form & Recent Transactions -->
+            <div class="lg:col-span-1 space-y-8">
+                
+                <!-- Add Expense Card -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="text-lg font-bold mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Log Transaction</h3>
+                    
+                    <!-- AI Smart Entry -->
+                    <div class="mb-6 p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-800/50 shadow-inner">
+                        <label class="block text-sm font-semibold text-indigo-700 dark:text-indigo-400 mb-2"><i class="fas fa-magic mr-1"></i> AI Smart Entry</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="ai-expense-input" onkeypress="if(event.key === 'Enter') app.processSmartLog()" placeholder="e.g., Spent $15 on a movie ticket" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm">
+                            <button onclick="app.processSmartLog()" id="ai-log-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 transition-colors flex items-center justify-center min-w-[3rem] disabled:opacity-70 disabled:cursor-not-allowed">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <p id="ai-expense-status" class="text-xs text-indigo-500 mt-2 hidden font-medium"></p>
+                    </div>
+
+                    <div class="flex items-center mb-4">
+                        <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                        <span class="mx-3 text-xs text-slate-400 font-medium uppercase">Or Manual Entry</span>
+                        <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Description</label>
+                            <input type="text" id="expense-desc" placeholder="e.g., Salary, Coffee" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-2 px-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Amount</label>
+                            <div class="relative">
+                                <span id="input-currency-symbol" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 font-medium">$</span>
+                                <input type="number" id="expense-amount" placeholder="0.00" min="0.01" step="0.01" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-2 pl-7 pr-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Category</label>
+                            <div class="flex space-x-2">
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="expense-type" value="income" class="peer sr-only">
+                                    <div class="text-center py-2 px-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg peer-checked:bg-teal-100 dark:peer-checked:bg-teal-900/30 peer-checked:border-teal-500 peer-checked:text-teal-700 dark:peer-checked:text-teal-400 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition-all">
+                                        Income
+                                    </div>
+                                </label>
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="expense-type" value="essential" class="peer sr-only" checked>
+                                    <div class="text-center py-2 px-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg peer-checked:bg-blue-100 dark:peer-checked:bg-blue-900/30 peer-checked:border-blue-500 peer-checked:text-blue-700 dark:peer-checked:text-blue-400 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition-all">
+                                        Essential
+                                    </div>
+                                </label>
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="expense-type" value="wastage" class="peer sr-only">
+                                    <div class="text-center py-2 px-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg peer-checked:bg-rose-100 dark:peer-checked:bg-rose-900/30 peer-checked:border-rose-500 peer-checked:text-rose-700 dark:peer-checked:text-rose-400 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition-all">
+                                        Wastage
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <p id="expense-error" class="text-rose-500 text-xs hidden font-medium">Please fill all fields correctly.</p>
+
+                        <button onclick="app.addExpense()" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-semibold rounded-lg py-2.5 transition-colors flex items-center justify-center mt-2">
+                            <i class="fas fa-plus mr-2"></i> Add Transaction
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="text-lg font-bold mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Recent Logs</h3>
+                    <div id="transactions-list" class="space-y-3 max-h-60 overflow-y-auto pr-2">
+                        <!-- Transactions will be injected here via JS -->
+                        <div class="text-center text-slate-400 text-sm py-4">No recent transactions.</div>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="glass-card rounded-2xl p-6 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/30">
+                    <h3 class="text-lg font-bold mb-4 border-b border-indigo-200/50 dark:border-indigo-700/50 pb-2 text-indigo-900 dark:text-indigo-300">
+                        <i class="fas fa-robot mr-2"></i>AI Financial Advisor
+                    </h3>
+                    <div id="ai-insight-content" class="text-sm text-slate-600 dark:text-slate-300 mb-4 italic leading-relaxed">
+                        Click below to get personalized financial advice based on your recent spending habits and balance.
+                    </div>
+                    <button onclick="app.generateInsights()" id="ai-insight-btn" class="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-semibold rounded-lg py-2.5 transition-all shadow-md flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed">
+                        <i class="fas fa-lightbulb mr-2"></i> Get AI Insights
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Charts -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Overview Pie Chart -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="text-lg font-bold mb-4">Wealth Distribution</h3>
+                    <div class="relative h-64 w-full flex justify-center">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-4">Visualizing your remaining savings vs. categorized spending.</p>
+                </div>
+
+                <!-- Daily Spending Trend -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h3 class="text-lg font-bold mb-4">Daily Spending Trend (Last 7 Days)</h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            state: {
+                userName: '',
+                currencySymbol: '$',
+                isDarkMode: false,
+                initialBalance: 0,
+                currentBalance: 0,
+                transactions: [],
+                distributionChartInstance: null,
+                trendChartInstance: null
+            },
+
+            // Common UI colors
+            colors: {
+                savings: '#10b981', // Emerald
+                income: '#14b8a6', // Teal
+                essential: '#3b82f6', // Blue
+                wastage: '#f43f5e', // Rose
+            },
+
+            async callGeminiAPI(prompt, systemPrompt, responseSchema = null) {
+                const apiKey = ""; // API key is injected automatically by the runtime platform
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                if (responseSchema) {
+                    payload.generationConfig = {
+                        responseMimeType: "application/json",
+                        responseSchema: responseSchema
+                    };
+                }
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0) {
+                        return result.candidates[0].content.parts[0].text;
+                    }
+                    throw new Error("Invalid response from Gemini");
+                } catch (error) {
+                    console.error("Gemini API Error:", error);
+                    return null;
+                }
+            },
+
+            async processSmartLog() {
+                const inputEl = document.getElementById('ai-expense-input');
+                const btnEl = document.getElementById('ai-log-btn');
+                const statusEl = document.getElementById('ai-expense-status');
+                
+                const text = inputEl.value.trim();
+                if (!text) return;
+
+                // UI Loading state
+                inputEl.disabled = true;
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                statusEl.innerText = "Analyzing text...";
+                statusEl.classList.remove('hidden', 'text-rose-500', 'text-emerald-500');
+                statusEl.classList.add('text-indigo-500');
+
+                const systemPrompt = "Extract the financial transaction details from the user's text. Categorize the type carefully. 'income' is money received (e.g., salary, gift, sold item). 'essential' is necessary spending (e.g., groceries, rent, bills, gas, healthcare). 'wastage' is non-essential spending (e.g., movies, video games, fancy coffee, toys, luxury). Output raw JSON only.";
+                
+                const schema = {
+                    type: "OBJECT",
+                    properties: {
+                        desc: { type: "STRING", description: "Short, clean description of the transaction item" },
+                        amount: { type: "NUMBER", description: "The absolute numeric amount. E.g. if spent $10, amount is 10." },
+                        type: { type: "STRING", enum: ["income", "essential", "wastage"] }
+                    },
+                    required: ["desc", "amount", "type"]
+                };
+
+                const resultJSON = await this.callGeminiAPI(text, systemPrompt, schema);
+                
+                if (resultJSON) {
+                    try {
+                        const parsed = JSON.parse(resultJSON);
+                        if (parsed.desc && parsed.amount && parsed.type) {
+                            // Add to state with a sparkle icon to denote AI entry
+                            this.state.transactions.push({
+                                desc: parsed.desc + " ✨", 
+                                amount: parsed.amount,
+                                type: parsed.type,
+                                date: new Date().toISOString()
+                            });
+                            
+                            this.calculateBalance();
+                            this.updateDashboard();
+                            
+                            inputEl.value = '';
+                            statusEl.innerText = `Successfully logged: ${parsed.desc} (${parsed.type})`;
+                            statusEl.classList.replace('text-indigo-500', 'text-emerald-500');
+                        } else {
+                            throw new Error("Missing fields in parsed JSON");
+                        }
+                    } catch (e) {
+                        statusEl.innerText = "Could not perfectly understand the transaction. Please try manual entry.";
+                        statusEl.classList.replace('text-indigo-500', 'text-rose-500');
+                    }
+                } else {
+                    statusEl.innerText = "Error contacting AI. Please try again.";
+                    statusEl.classList.replace('text-indigo-500', 'text-rose-500');
+                }
+
+                // Restore UI
+                inputEl.disabled = false;
+                btnEl.disabled = false;
+                btnEl.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                
+                setTimeout(() => {
+                    if(statusEl.classList.contains('text-emerald-500')) {
+                        statusEl.classList.add('hidden');
+                    }
+                }, 4000);
+            },
+
+            async generateInsights() {
+                const contentEl = document.getElementById('ai-insight-content');
+                const btnEl = document.getElementById('ai-insight-btn');
+                
+                btnEl.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Analyzing...';
+                btnEl.disabled = true;
+
+                const systemPrompt = "You are an expert, friendly financial advisor. Analyze the user's transaction history and current balance. Provide a concise, actionable, and encouraging 2-3 sentence paragraph of advice. Do not use formatting like markdown bolding, just plain text. Mention specific patterns if you see them.";
+                
+                // Prepare summarized data for context to save tokens and improve relevance
+                const recentTx = this.state.transactions.slice(0, 10).map(t => `${t.date.split('T')[0]}: ${t.desc} - ${t.amount} (${t.type})`).join('\n');
+                const prompt = `Current Balance: ${this.formatMoney(this.state.currentBalance)}\nRecent Transactions:\n${recentTx || 'No recent transactions.'}`;
+
+                const insight = await this.callGeminiAPI(prompt, systemPrompt);
+                
+                if (insight) {
+                    contentEl.innerText = insight;
+                    contentEl.classList.remove('italic', 'text-slate-500', 'dark:text-slate-300');
+                    contentEl.classList.add('text-indigo-900', 'dark:text-indigo-200', 'font-medium');
+                } else {
+                    contentEl.innerText = "Sorry, I couldn't generate insights at the moment. Please try again later.";
+                }
+
+                btnEl.innerHTML = '<i class="fas fa-lightbulb mr-2"></i> Refresh Insights';
+                btnEl.disabled = false;
+            },
+
+            init() {
+                this.mockHistoricalData();
+                
+                // Auto-detect system dark mode preference
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    this.toggleTheme(true);
+                }
+            },
+
+            toggleTheme(forceDark = null) {
+                this.state.isDarkMode = forceDark !== null ? forceDark : !this.state.isDarkMode;
+                
+                const icon = document.getElementById('theme-icon');
+                if (this.state.isDarkMode) {
+                    document.documentElement.classList.add('dark');
+                    document.body.classList.add('dark');
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.body.classList.remove('dark');
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+
+                // If on dashboard, re-render charts to update text/grid colors for dark mode
+                if (!document.getElementById('dashboard-screen').classList.contains('hidden-screen')) {
+                    this.updateDashboard();
+                }
+            },
+
+            getChartThemeColors() {
+                return {
+                    text: this.state.isDarkMode ? '#94a3b8' : '#64748b',
+                    grid: this.state.isDarkMode ? '#334155' : '#e2e8f0'
+                };
+            },
+
+            formatMoney(amount) {
+                return `${this.state.currencySymbol}${amount.toFixed(2)}`;
+            },
+
+            login(event) {
+                event.preventDefault();
+                const nameInput = document.getElementById('login-name').value.trim();
+                
+                if (nameInput) {
+                    this.state.userName = nameInput;
+                    document.getElementById('user-greeting').innerText = `Hello, ${this.state.userName}! Here is your overview.`;
+                    
+                    document.getElementById('login-screen').classList.add('hidden-screen');
+                    document.getElementById('setup-screen').classList.remove('hidden-screen');
+                }
+            },
+
+            updateCurrencySymbolUI() {
+                const select = document.getElementById('currency-select');
+                const symbol = select.value;
+                this.state.currencySymbol = symbol;
+                document.getElementById('setup-currency-symbol').innerText = symbol;
+                document.getElementById('input-currency-symbol').innerText = symbol;
+            },
+
+            mockHistoricalData() {
+                const today = new Date();
+                
+                const mockTx = [
+                    { desc: 'Freelance Project', amount: 350.00, type: 'income', date: this.subtractDays(today, 6) },
+                    { desc: 'Groceries', amount: 45.50, type: 'essential', date: this.subtractDays(today, 5) },
+                    { desc: 'Impulse Online Shopping', amount: 80.00, type: 'wastage', date: this.subtractDays(today, 4) },
+                    { desc: 'Gas', amount: 30.00, type: 'essential', date: this.subtractDays(today, 3) },
+                    { desc: 'Fast Food', amount: 15.00, type: 'wastage', date: this.subtractDays(today, 2) },
+                    { desc: 'Electricity Bill', amount: 90.00, type: 'essential', date: this.subtractDays(today, 1) },
+                    { desc: 'Coffee Shop', amount: 6.50, type: 'wastage', date: today.toISOString() },
+                ];
+
+                this.state.transactions = mockTx;
+            },
+
+            subtractDays(date, days) {
+                const d = new Date(date);
+                d.setDate(d.getDate() - days);
+                return d.toISOString();
+            },
+
+            startTracking() {
+                const input = document.getElementById('initial-balance').value;
+                const errorMsg = document.getElementById('setup-error');
+                const val = parseFloat(input);
+
+                if (isNaN(val) || val < 0) {
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                errorMsg.classList.add('hidden');
+                
+                // Ensure currency is grabbed in case they didn't change the dropdown manually
+                this.updateCurrencySymbolUI();
+                
+                // Initialize balance
+                this.state.initialBalance = val;
+                this.calculateBalance();
+
+                // Switch screens
+                document.getElementById('setup-screen').classList.add('hidden-screen');
+                document.getElementById('dashboard-screen').classList.remove('hidden-screen');
+
+                this.updateDashboard();
+            },
+
+            calculateBalance() {
+                let totalSpent = 0;
+                let totalIncome = 0;
+                this.state.transactions.forEach(t => {
+                    if (t.type === 'income') {
+                        totalIncome += t.amount;
+                    } else {
+                        totalSpent += t.amount;
+                    }
+                });
+                this.state.currentBalance = this.state.initialBalance + totalIncome - totalSpent;
+            },
+
+            addExpense() {
+                const descInput = document.getElementById('expense-desc');
+                const amountInput = document.getElementById('expense-amount');
+                const typeInput = document.querySelector('input[name="expense-type"]:checked');
+                const errorMsg = document.getElementById('expense-error');
+
+                const desc = descInput.value.trim();
+                const amount = parseFloat(amountInput.value);
+
+                if (!desc || isNaN(amount) || amount <= 0) {
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                errorMsg.classList.add('hidden');
+
+                // Add to state
+                this.state.transactions.push({
+                    desc: desc,
+                    amount: amount,
+                    type: typeInput.value,
+                    date: new Date().toISOString()
+                });
+
+                // Clear inputs
+                descInput.value = '';
+                amountInput.value = '';
+
+                // Refresh UI
+                this.calculateBalance();
+                this.updateDashboard();
+                
+                // Show tiny success animation on button
+                const btn = event.currentTarget;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-2"></i> Added!';
+                btn.classList.replace('bg-slate-800', 'bg-emerald-600');
+                btn.classList.replace('dark:bg-slate-700', 'dark:bg-emerald-600');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.replace('bg-emerald-600', 'bg-slate-800');
+                    btn.classList.replace('dark:bg-emerald-600', 'dark:bg-slate-700');
+                }, 1500);
+            },
+
+            updateDashboard() {
+                // Update Summary Numbers
+                let incomeTotal = 0;
+                let essentialTotal = 0;
+                let wastageTotal = 0;
+
+                this.state.transactions.forEach(t => {
+                    if (t.type === 'income') incomeTotal += t.amount;
+                    if (t.type === 'essential') essentialTotal += t.amount;
+                    if (t.type === 'wastage') wastageTotal += t.amount;
+                });
+
+                document.getElementById('display-balance').innerText = this.formatMoney(this.state.currentBalance);
+                document.getElementById('display-income').innerText = this.formatMoney(incomeTotal);
+                document.getElementById('display-essentials').innerText = this.formatMoney(essentialTotal);
+                document.getElementById('display-wastage').innerText = this.formatMoney(wastageTotal);
+
+                this.renderTransactionsList();
+                this.renderCharts(essentialTotal, wastageTotal);
+            },
+
+            renderTransactionsList() {
+                const list = document.getElementById('transactions-list');
+                list.innerHTML = ''; // Clear
+
+                if (this.state.transactions.length === 0) {
+                    list.innerHTML = `<div class="text-center text-slate-400 text-sm py-4">No recent transactions.</div>`;
+                    return;
+                }
+
+                // Sort newest first
+                const sorted = [...this.state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                sorted.forEach(t => {
+                    const dateObj = new Date(t.date);
+                    const isWastage = t.type === 'wastage';
+                    const isIncome = t.type === 'income';
+                    
+                    let bgClass = 'bg-slate-50 dark:bg-slate-800/50';
+                    let iconBg = 'bg-blue-100 dark:bg-blue-900/40 text-blue-500 dark:text-blue-400';
+                    let icon = 'fa-shopping-basket';
+                    let textClass = 'text-slate-700 dark:text-slate-300';
+                    let prefix = '-';
+
+                    if (isWastage) {
+                        bgClass = 'bg-rose-50/50 dark:bg-rose-900/10';
+                        iconBg = 'bg-rose-100 dark:bg-rose-900/40 text-rose-500 dark:text-rose-400';
+                        icon = 'fa-fire';
+                        textClass = 'text-rose-600 dark:text-rose-400';
+                    } else if (isIncome) {
+                        bgClass = 'bg-teal-50/50 dark:bg-teal-900/10';
+                        iconBg = 'bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400';
+                        icon = 'fa-arrow-down';
+                        textClass = 'text-teal-600 dark:text-teal-400';
+                        prefix = '+';
+                    }
+                    
+                    const el = document.createElement('div');
+                    // Dynamic styling based on type & dark mode compatibility
+                    el.className = `flex justify-between items-center p-3 rounded-lg border border-slate-100 dark:border-slate-700/50 ${bgClass}`;
+                    el.innerHTML = `
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center mr-3 ${iconBg}">
+                                <i class="fas ${icon} text-xs"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${t.desc}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">${dateObj.toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <div class="font-bold ${textClass}">
+                            ${prefix}${this.formatMoney(t.amount)}
+                        </div>
+                    `;
+                    list.appendChild(el);
+                });
+            },
+
+            renderCharts(essentialTotal, wastageTotal) {
+                const themeColors = this.getChartThemeColors();
+                
+                // 1. Distribution Doughnut Chart
+                const distCtx = document.getElementById('distributionChart').getContext('2d');
+                
+                if (this.state.distributionChartInstance) {
+                    this.state.distributionChartInstance.destroy();
+                }
+
+                this.state.distributionChartInstance = new Chart(distCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Remaining Savings', 'Essential Needs', 'Wastage'],
+                        datasets: [{
+                            data: [
+                                Math.max(0, this.state.currentBalance),
+                                essentialTotal, 
+                                wastageTotal
+                            ],
+                            backgroundColor: [this.colors.savings, this.colors.essential, this.colors.wastage],
+                            borderWidth: 2,
+                            borderColor: this.state.isDarkMode ? '#1e293b' : '#ffffff',
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { 
+                                position: 'bottom', 
+                                labels: { color: themeColors.text, font: { family: 'Inter' } } 
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+
+                // 2. Trend Bar Chart (Last 7 Days)
+                this.renderTrendChart(themeColors);
+            },
+
+            renderTrendChart(themeColors) {
+                const trendCtx = document.getElementById('trendChart').getContext('2d');
+                
+                if (this.state.trendChartInstance) {
+                    this.state.trendChartInstance.destroy();
+                }
+
+                // Process data for last 7 days
+                const days = [];
+                const incomeData = [];
+                const essentialData = [];
+                const wastageData = [];
+
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    days.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+                    
+                    // Filter transactions for this specific day
+                    let dayInc = 0;
+                    let dayEss = 0;
+                    let dayWast = 0;
+                    
+                    this.state.transactions.forEach(t => {
+                        const tDate = new Date(t.date);
+                        if (tDate.toDateString() === d.toDateString()) {
+                            if (t.type === 'income') dayInc += t.amount;
+                            if (t.type === 'essential') dayEss += t.amount;
+                            if (t.type === 'wastage') dayWast += t.amount;
+                        }
+                    });
+
+                    incomeData.push(dayInc);
+                    essentialData.push(dayEss);
+                    wastageData.push(dayWast);
+                }
+
+                this.state.trendChartInstance = new Chart(trendCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: days,
+                        datasets: [
+                            {
+                                label: 'Income',
+                                data: incomeData,
+                                backgroundColor: this.colors.income,
+                                borderRadius: 4,
+                            },
+                            {
+                                label: 'Essentials',
+                                data: essentialData,
+                                backgroundColor: this.colors.essential,
+                                borderRadius: 4,
+                            },
+                            {
+                                label: 'Wastage',
+                                data: wastageData,
+                                backgroundColor: this.colors.wastage,
+                                borderRadius: 4,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { 
+                                stacked: true, 
+                                grid: { display: false },
+                                ticks: { color: themeColors.text }
+                            },
+                            y: { 
+                                stacked: true, 
+                                border: { display: false },
+                                grid: { color: themeColors.grid },
+                                ticks: { color: themeColors.text }
+                            }
+                        },
+                        plugins: {
+                            legend: { 
+                                position: 'bottom', 
+                                labels: { color: themeColors.text, font: { family: 'Inter' } } 
+                            }
+                        }
+                    }
+                });
+            },
+
+            resetApp() {
+                // Completely reset UI and simulated state
+                document.getElementById('dashboard-screen').classList.add('hidden-screen');
+                document.getElementById('login-screen').classList.remove('hidden-screen');
+                document.getElementById('login-name').value = '';
+                document.getElementById('login-pass').value = '';
+                document.getElementById('initial-balance').value = '';
+                this.state.userName = '';
+                this.state.transactions = [];
+                this.mockHistoricalData(); 
+            }
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>

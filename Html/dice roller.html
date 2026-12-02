@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dice Roller</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            text-align:center;
+            background:#f0f0f0;
+        }
+
+        .box{
+            margin-top:100px;
+        }
+
+        #dice{
+            font-size:120px;
+            margin:20px;
+        }
+
+        button{
+            padding:12px 25px;
+            font-size:18px;
+            cursor:pointer;
+        }
+
+        .spin{
+            animation:spin 0.5s linear;
+        }
+
+        @keyframes spin{
+            from{transform:rotate(0deg);}
+            to{transform:rotate(360deg);}
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>🎲 Dice Roller</h1>
+
+    <div id="dice">⚀</div>
+
+    <button onclick="rollDice()">Roll Dice</button>
+
+    <h2 id="result">Result: -</h2>
+</div>
+
+<script>
+    function rollDice(){
+        const dice = document.getElementById("dice");
+        const result = document.getElementById("result");
+
+        const faces = [
+            "⚀",
+            "⚁",
+            "⚂",
+            "⚃",
+            "⚄",
+            "⚅"
+        ];
+
+        dice.classList.add("spin");
+
+        setTimeout(() => {
+            const number = Math.floor(Math.random() * 6);
+
+            dice.textContent = faces[number];
+            result.textContent = "Result: " + (number + 1);
+
+            dice.classList.remove("spin");
+        }, 500);
+    }
+</script>
+
+</body>
+</html>

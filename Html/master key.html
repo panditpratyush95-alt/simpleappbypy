@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LockBox - USB Key-Based Password Manager</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #020617);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800/80 bg-slate-950/50 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-key text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-white block">LockBox</span>
+                    <span class="text-xs text-indigo-400 font-medium">USB-Authorized Password Vault</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
+                    <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span> Locked
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Step 1: Authorization Required Banner / Panel -->
+        <div id="authScreen" class="max-w-xl mx-auto my-12 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-400 mb-4 border border-indigo-500/20">
+                    <i class="fa-solid fa-usb text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white">Insert Master Key USB</h2>
+                <p class="text-slate-400 mt-2 text-sm">
+                    This password manager is locked using an external file as a Master Cryptographic Key. 
+                    Plug in your USB drive and select your Key File to decrypt your vault.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Select file interactive area -->
+                <button id="selectKeyBtn" class="w-full flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-950/40 hover:bg-slate-950/80 transition-all duration-200 rounded-xl p-8 cursor-pointer group">
+                    <i class="fa-solid fa-file-shield text-3xl text-slate-500 group-hover:text-indigo-400 mb-3 group-hover:scale-110 transition-transform"></i>
+                    <span class="text-sm font-semibold text-slate-300 group-hover:text-indigo-300">Choose Master Key File</span>
+                    <span class="text-xs text-slate-500 mt-1">Can be any file stored securely on your USB drive (.txt, .jpg, .key, etc)</span>
+                </button>
+
+                <!-- Secret backup pass option fallback hint -->
+                <div class="border-t border-slate-800/80 pt-4 text-center">
+                    <span class="text-xs text-slate-500">
+                        <i class="fa-solid fa-circle-info mr-1"></i> 
+                        <strong>How it works:</strong> The file itself is mathematically combined with your data using advanced AES-256-GCM encryption. Without this exact file, decyption is mathematically impossible.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Main Dashboard (Hidden by default) -->
+        <div id="dashboard" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Side: USB Key Info & Add Credential -->
+            <div class="space-y-6 lg:col-span-1">
+                
+                <!-- USB Key Status Card -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-xl">
+                    <h3 class="font-bold text-sm text-slate-400 uppercase tracking-wider mb-4">Master Key Link</h3>
+                    <div class="flex items-start gap-4">
+                        <div class="bg-emerald-500/10 text-emerald-400 p-3 rounded-xl border border-emerald-500/20">
+                            <i class="fa-solid fa-circle-check text-xl"></i>
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <p class="text-sm font-semibold text-white truncate" id="keyFileName">key_file.txt</p>
+                            <p class="text-xs text-emerald-400 mt-0.5">USB Key Valid & Active</p>
+                            <p class="text-[11px] text-slate-500 mt-2">To lock your vault again, click lock or remove the USB and refresh.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-800 flex gap-2">
+                        <button id="lockVaultBtn" class="flex-1 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 hover:text-red-300 text-xs font-semibold py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-lock"></i> Lock Vault
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add New Credential Form -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-xl">
+                    <h3 class="font-bold text-white text-base mb-4"><i class="fa-solid fa-plus text-indigo-400 mr-2"></i>Add Secure Entry</h3>
+                    
+                    <form id="addCredentialForm" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Service Name / Website</label>
+                            <input type="text" id="entryService" required placeholder="e.g. Google, GitHub, Bank" class="w-full bg-slate-950/60 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 placeholder-slate-600 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Username / Email</label>
+                            <input type="text" id="entryUser" required placeholder="e.g. user@email.com" class="w-full bg-slate-950/60 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 placeholder-slate-600 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+                            <div class="relative">
+                                <input type="password" id="entryPass" required placeholder="••••••••••••" class="w-full bg-slate-950/60 border border-slate-800 rounded-lg pl-3.5 pr-10 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 placeholder-slate-600 transition-colors">
+                                <button type="button" id="togglePassView" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors">
+                                    <i class="fa-solid fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Password Generator Section -->
+                        <div class="bg-slate-950/40 rounded-xl p-3 border border-slate-800/60 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400">Generate Strong Password</span>
+                                <button type="button" id="generatePassBtn" class="text-indigo-400 hover:text-indigo-300 text-xs font-medium transition-colors">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="range" id="passLength" min="8" max="32" value="16" class="flex-grow accent-indigo-500 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                                <span id="passLengthValue" class="text-xs text-indigo-400 font-mono w-6 text-right">16</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Notes (Optional)</label>
+                            <textarea id="entryNotes" placeholder="Account recovery key, etc." class="w-full bg-slate-950/60 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 placeholder-slate-600 transition-colors h-16 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-lg shadow-indigo-600/15 transition-all duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-shield-halved"></i> Encrypt and Save
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Side: Decrypted Credentials List -->
+            <div class="lg:col-span-2 space-y-4">
+                
+                <!-- Search and Stats Bar -->
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-4 backdrop-blur-xl flex flex-col sm:flex-row gap-3 items-center justify-between">
+                    <div class="relative w-full sm:max-w-xs">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="searchVault" placeholder="Search accounts..." class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-9 pr-4 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500 placeholder-slate-600 transition-colors">
+                    </div>
+                    <div class="flex items-center gap-4 text-xs text-slate-400">
+                        <span>Total Items: <strong id="totalCount" class="text-white">0</strong></span>
+                        <span class="text-slate-700">|</span>
+                        <span>Key Authority: <strong class="text-indigo-400">AES-256-GCM</strong></span>
+                    </div>
+                </div>
+
+                <!-- Empty Vault State -->
+                <div id="emptyVault" class="hidden bg-slate-900/20 border-2 border-dashed border-slate-800/80 rounded-2xl py-16 px-4 text-center">
+                    <div class="w-12 h-12 bg-slate-900 rounded-full flex items-center justify-center mx-auto text-slate-600 mb-3">
+                        <i class="fa-solid fa-folder-open text-xl"></i>
+                    </div>
+                    <h4 class="text-slate-300 font-bold">No credentials saved yet</h4>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Use the panel on the left to add your first login. It will be encrypted directly using your USB key file before saving!</p>
+                </div>
+
+                <!-- Credentials Container -->
+                <div id="credentialsList" class="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+                    <!-- Cards injected dynamically here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- App notifications toast system -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-10 opacity-0 transition-all duration-300 bg-slate-900 border border-slate-800 text-slate-200 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 max-w-xs z-50 pointer-events-none">
+        <div id="toastIcon" class="text-indigo-400">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <span id="toastMsg" class="text-xs font-semibold">Decrypted successfully</span>
+    </div>
+
+    <!-- Hidden file input for browsers that do not support File System Access API completely -->
+    <input type="file" id="fallbackFileInput" class="hidden">
+
+    <footer class="border-t border-slate-900 mt-12 bg-slate-950/80 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="text-xs text-slate-500">
+                LockBox secures data directly in your browser sandboxed environment. Your raw master key and passwords are never sent to any server.
+            </p>
+            <p class="text-[10px] text-slate-600">
+                Created with military grade Web Cryptography AES-256 standard. Always back up your Master Key file!
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripting Core -->
+    <script>
+        // Store encrypted payload in localStorage
+        const STORAGE_KEY = "lockbox_credentials_payload";
+
+        // Global State Variables
+        let currentMasterKeyHash = null; // Key derived from the file
+        let isDecrypted = false;
+        let decryptedData = []; // Decrypted list of { id, service, user, pass, notes, timestamp }
+
+        // Element Selectors
+        const selectKeyBtn = document.getElementById('selectKeyBtn');
+        const fallbackFileInput = document.getElementById('fallbackFileInput');
+        const authScreen = document.getElementById('authScreen');
+        const dashboard = document.getElementById('dashboard');
+        const statusBadge = document.getElementById('statusBadge');
+        const keyFileName = document.getElementById('keyFileName');
+        const lockVaultBtn = document.getElementById('lockVaultBtn');
+        const addCredentialForm = document.getElementById('addCredentialForm');
+        const togglePassView = document.getElementById('togglePassView');
+        const entryPass = document.getElementById('entryPass');
+        const generatePassBtn = document.getElementById('generatePassBtn');
+        const passLength = document.getElementById('passLength');
+        const passLengthValue = document.getElementById('passLengthValue');
+        const searchVault = document.getElementById('searchVault');
+        const credentialsList = document.getElementById('credentialsList');
+        const emptyVault = document.getElementById('emptyVault');
+        const totalCount = document.getElementById('totalCount');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        const toastIcon = document.getElementById('toastIcon');
+
+        // Notification utility
+        function showNotification(message, success = true) {
+            toastMsg.innerText = message;
+            if (success) {
+                toastIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>';
+            } else {
+                toastIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-red-400 text-base"></i>';
+            }
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // Clipboard Copy Utility (Safe for Browser Contexts)
+        function copyToClipboard(text, fieldName) {
+            const input = document.createElement('textarea');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            try {
+                document.execCommand('copy');
+                showNotification(`${fieldName} copied to clipboard!`);
+            } catch (err) {
+                showNotification(`Failed to copy ${fieldName}`, false);
+            }
+            document.body.removeChild(input);
+        }
+
+        // Generate Password Length change listener
+        passLength.addEventListener('input', (e) => {
+            passLengthValue.innerText = e.target.value;
+        });
+
+        // Toggle Password Input Visibility
+        togglePassView.addEventListener('click', () => {
+            const isPass = entryPass.getAttribute('type') === 'password';
+            entryPass.setAttribute('type', isPass ? 'text' : 'password');
+            togglePassView.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash text-sm"></i>' : '<i class="fa-solid fa-eye text-sm"></i>';
+        });
+
+        // Password Generator Logic
+        generatePassBtn.addEventListener('click', () => {
+            const length = parseInt(passLength.value);
+            const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
+            let retVal = "";
+            
+            // Ensure at least one of each type of standard character gets used for strength
+            const hasUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const hasLower = "abcdefghijklmnopqrstuvwxyz";
+            const hasNum = "0123456789";
+            const hasSym = "!@#$%^&*()_+";
+            
+            retVal += hasUpper.charAt(Math.floor(Math.random() * hasUpper.length));
+            retVal += hasLower.charAt(Math.floor(Math.random() * hasLower.length));
+            retVal += hasNum.charAt(Math.floor(Math.random() * hasNum.length));
+            retVal += hasSym.charAt(Math.floor(Math.random() * hasSym.length));
+
+            for (let i = 4, n = charset.length; i < length; ++i) {
+                retVal += charset.charAt(Math.floor(Math.random() * n));
+            }
+            // Shuffle
+            retVal = retVal.split('').sort(function(){return 0.5-Math.random()}).join('');
+
+            entryPass.value = retVal;
+            // Force type to text to show the user the generated pass clearly
+            entryPass.setAttribute('type', 'text');
+            togglePassView.innerHTML = '<i class="fa-solid fa-eye-slash text-sm"></i>';
+            showNotification("Strong password generated");
+        });
+
+        // Setup File Handling via Buttons
+        selectKeyBtn.addEventListener('click', () => {
+            fallbackFileInput.click();
+        });
+
+        fallbackFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            await processKeyFile(file);
+        });
+
+        // Core Cryptography Procedures
+        async function processKeyFile(file) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                
+                // Derive a robust crypto key using SHA-256 hash of selected master file content.
+                // This ensures that the master key depends completely on the unique file signature/contents.
+                const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+                
+                // Import the hash as a raw key for AES-GCM
+                currentMasterKeyHash = await crypto.subtle.importKey(
+                    'raw',
+                    hashBuffer,
+                    { name: 'AES-GCM' },
+                    false,
+                    ['encrypt', 'decrypt']
+                );
+
+                // Update UI state with File meta
+                keyFileName.innerText = file.name;
+                
+                // Attempt to load and decrypt existing local storage vault
+                const successfullyUnlocked = await loadAndDecryptVault();
+                
+                if (successfullyUnlocked) {
+                    showNotification("Master Key authorized. Vault decrypted.");
+                } else {
+                    // Start fresh if decrypt returns empty, or notify if it was an error
+                    showNotification("New database initiated for this key.", true);
+                }
+
+                unlockUI();
+            } catch (err) {
+                console.error(err);
+                showNotification("Failed to authenticate with that key file.", false);
+            }
+        }
+
+        // Unlock UI Mode
+        function unlockUI() {
+            isDecrypted = true;
+            statusBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-500"></span> Decrypted`;
+            statusBadge.classList.replace('bg-red-500/10', 'bg-emerald-500/10');
+            statusBadge.classList.replace('text-red-400', 'text-emerald-400');
+            statusBadge.classList.replace('border-red-500/20', 'border-emerald-500/20');
+            
+            authScreen.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            renderCredentials();
+        }
+
+        // Lock UI Mode
+        function lockUI() {
+            currentMasterKeyHash = null;
+            isDecrypted = false;
+            decryptedData = [];
+            statusBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span> Locked`;
+            statusBadge.classList.replace('bg-emerald-500/10', 'bg-red-500/10');
+            statusBadge.classList.replace('text-emerald-400', 'text-red-400');
+            statusBadge.classList.replace('border-emerald-500/20', 'border-red-500/20');
+            
+            dashboard.classList.add('hidden');
+            authScreen.classList.remove('hidden');
+            fallbackFileInput.value = ""; // clear selected key
+            showNotification("Vault Locked Securely", true);
+        }
+
+        lockVaultBtn.addEventListener('click', lockUI);
+
+        // Load, Decrypt, and Verify Data from LocalStorage
+        async function loadAndDecryptVault() {
+            const rawStored = localStorage.getItem(STORAGE_KEY);
+            if (!rawStored) {
+                decryptedData = [];
+                return true; // Fresh install is valid
+            }
+
+            try {
+                const packageData = JSON.parse(rawStored);
+                
+                // Package must contain ciphertext, vector initialization, and salt
+                const iv = new Uint8Array(packageData.iv);
+                const encryptedArray = new Uint8Array(packageData.ciphertext);
+
+                // Attempt decryption
+                const decryptedBuffer = await crypto.subtle.decrypt(
+                    {
+                        name: 'AES-GCM',
+                        iv: iv
+                    },
+                    currentMasterKeyHash,
+                    encryptedArray
+                );
+
+                const decoder = new TextDecoder();
+                const decryptedText = decoder.decode(decryptedBuffer);
+                decryptedData = JSON.parse(decryptedText);
+                return true;
+            } catch (err) {
+                console.error("Decryption failed:", err);
+                // Throw alert or force clear options
+                showNotification("Decryption failed! Wrong key file selected.", false);
+                lockUI();
+                return false;
+            }
+        }
+
+        // Encrypt and Save Current state to LocalStorage
+        async function encryptAndSaveVault() {
+            if (!currentMasterKeyHash) return;
+
+            try {
+                const encoder = new TextEncoder();
+                const cleanText = JSON.stringify(decryptedData);
+                const encodedData = encoder.encode(cleanText);
+
+                // Generate a random IV for secure AES-GCM
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+
+                const ciphertextBuffer = await crypto.subtle.encrypt(
+                    {
+                        name: 'AES-GCM',
+                        iv: iv
+                    },
+                    currentMasterKeyHash,
+                    encodedData
+                );
+
+                // Format storage model
+                const storagePackage = {
+                    iv: Array.from(iv),
+                    ciphertext: Array.from(new Uint8Array(ciphertextBuffer))
+                };
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(storagePackage));
+                renderCredentials();
+            } catch (err) {
+                console.error("Encryption save failure:", err);
+                showNotification("Could not save encrypted data securely.", false);
+            }
+        }
+
+        // Handle adding a new credential
+        addCredentialForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const service = document.getElementById('entryService').value.trim();
+            const username = document.getElementById('entryUser').value.trim();
+            const password = document.getElementById('entryPass').value;
+            const notes = document.getElementById('entryNotes').value.trim();
+
+            const newEntry = {
+                id: crypto.randomUUID(),
+                service: service,
+                user: username,
+                pass: password,
+                notes: notes,
+                timestamp: Date.now()
+            };
+
+            decryptedData.push(newEntry);
+            await encryptAndSaveVault();
+
+            // Reset inputs
+            addCredentialForm.reset();
+            entryPass.setAttribute('type', 'password');
+            togglePassView.innerHTML = '<i class="fa-solid fa-eye text-sm"></i>';
+            showNotification(`Encrypted secure login for ${service}`);
+        });
+
+        // Delete secure credential handler
+        async function deleteCredential(id, serviceName) {
+            decryptedData = decryptedData.filter(item => item.id !== id);
+            await encryptAndSaveVault();
+            showNotification(`Deleted security profile for ${serviceName}`);
+        }
+
+        // Filter and Render Decrypted Password Vault
+        function renderCredentials() {
+            const query = searchVault.value.toLowerCase();
+            const filtered = decryptedData.filter(item => {
+                return item.service.toLowerCase().includes(query) || 
+                       item.user.toLowerCase().includes(query) ||
+                       (item.notes && item.notes.toLowerCase().includes(query));
+            });
+
+            // Sort newest first
+            filtered.sort((a,b) => b.timestamp - a.timestamp);
+
+            totalCount.innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                emptyVault.classList.remove('hidden');
+                credentialsList.innerHTML = "";
+                return;
+            } else {
+                emptyVault.classList.add('hidden');
+            }
+
+            credentialsList.innerHTML = "";
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-900/40 border border-slate-800/80 rounded-2xl p-4 sm:p-5 backdrop-blur-xl hover:border-slate-700/80 transition-all duration-200 group";
+                
+                // Format safe preview
+                const formattedDate = new Date(item.timestamp).toLocaleDateString(undefined, {
+                    month: 'short', day: 'numeric', year: 'numeric'
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 flex-shrink-0">
+                                <span class="text-base font-bold tracking-tight uppercase">${item.service.substring(0, 2)}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="text-white font-bold text-sm sm:text-base tracking-wide truncate">${item.service}</h4>
+                                <p class="text-xs text-slate-400 mt-0.5 truncate">${item.user}</p>
+                            </div>
+                        </div>
+
+                        <!-- Action Items -->
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <!-- Copy Username Button -->
+                            <button onclick="copyToClipboard('${item.user}', 'Username')" class="p-2 text-slate-400 hover:text-white bg-slate-950/40 hover:bg-slate-950/80 border border-slate-800/60 rounded-xl text-xs transition-all flex items-center gap-1.5" title="Copy Username">
+                                <i class="fa-regular fa-user"></i> <span class="hidden sm:inline">User</span>
+                            </button>
+
+                            <!-- Copy Password Button -->
+                            <button onclick="copyToClipboard('${item.pass}', 'Password')" class="p-2 text-indigo-400 hover:text-indigo-300 bg-indigo-500/5 hover:bg-indigo-500/10 border border-indigo-500/15 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5" title="Copy Password">
+                                <i class="fa-solid fa-copy"></i> Copy Pass
+                            </button>
+
+                            <!-- Delete Key Profile Action -->
+                            <button onclick="triggerDelete('${item.id}', '${item.service.replace(/'/g, "\\'")}')" class="p-2 text-slate-500 hover:text-red-400 bg-transparent hover:bg-red-500/10 rounded-xl transition-all" title="Delete Entry">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Password / Notes Reveal Panel -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-800/60 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-400">
+                        <div class="flex items-center gap-2">
+                            <span class="font-medium text-[11px] text-slate-500 uppercase tracking-wide">Secure Password:</span>
+                            <span class="font-mono text-slate-300 tracking-widest text-xs select-all bg-slate-950/30 px-2 py-0.5 rounded border border-slate-900">${item.pass}</span>
+                        </div>
+                        ${item.notes ? `
+                        <div class="flex items-start gap-1 min-w-0 max-w-sm">
+                            <span class="font-medium text-[11px] text-slate-500 uppercase tracking-wide shrink-0">Notes:</span>
+                            <span class="text-slate-400 truncate italic">"${item.notes}"</span>
+                        </div>
+                        ` : ''}
+                        <div class="text-[11px] text-slate-500 self-end">
+                            Added ${formattedDate}
+                        </div>
+                    </div>
+                `;
+                credentialsList.appendChild(card);
+            });
+        }
+
+        // Global proxy delete command to avoid element context loss
+        window.triggerDelete = function(id, name) {
+            const secureConfirm = confirm(`Are you sure you want to delete credentials for ${name}?`);
+            if (secureConfirm) {
+                deleteCredential(id, name);
+            }
+        };
+
+        // Real-time Search Listener
+        searchVault.addEventListener('input', renderCredentials);
+    </script>
+</body>
+</html>

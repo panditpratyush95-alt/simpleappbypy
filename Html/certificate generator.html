@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Certificate Generator</title>
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            background:#f4f4f4;
+        }
+
+        .form{
+            margin:20px;
+        }
+
+        input,button{
+            padding:10px;
+            margin:5px;
+        }
+
+        #certificate{
+            width:800px;
+            margin:20px auto;
+            background:white;
+            border:8px solid gold;
+            padding:40px;
+        }
+
+        #certificate h2{
+            color:darkblue;
+        }
+
+        .signature{
+            margin-top:50px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Certificate Generator</h1>
+
+<div class="form">
+
+    <input type="text"
+    id="studentName"
+    placeholder="Student Name">
+
+    <input type="text"
+    id="eventName"
+    placeholder="Event Name">
+
+    <input type="date"
+    id="eventDate">
+
+    <button onclick="generateCertificate()">
+        Generate Certificate
+    </button>
+
+    <button onclick="window.print()">
+        Print Certificate
+    </button>
+
+</div>
+
+<div id="certificate">
+
+    <h2>CERTIFICATE OF ACHIEVEMENT</h2>
+
+    <p>This certificate is proudly presented to</p>
+
+    <h1 id="nameText">Student Name</h1>
+
+    <p>for participation in</p>
+
+    <h3 id="eventText">Event Name</h3>
+
+    <p id="dateText">Date</p>
+
+    <div class="signature">
+        ____________________
+        <br>
+        Principal Signature
+    </div>
+
+</div>
+
+<script>
+    function generateCertificate(){
+        let student =
+        document.getElementById("studentName").value;
+
+        let event =
+        document.getElementById("eventName").value;
+
+        let date =
+        document.getElementById("eventDate").value;
+
+        document.getElementById("nameText").innerHTML =
+        student || "Student Name";
+
+        document.getElementById("eventText").innerHTML =
+        event || "Event Name";
+
+        document.getElementById("dateText").innerHTML =
+        date || "Date";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logo Maker</title>
+    <style>
+        body{
+            font-family: Arial;
+            text-align:center;
+            background:#f5f5f5;
+        }
+
+        .controls{
+            margin:20px;
+        }
+
+        input,select,button{
+            padding:10px;
+            margin:5px;
+        }
+
+        #logoPreview{
+            width:300px;
+            height:300px;
+            background:white;
+            margin:auto;
+            border:2px solid black;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+        }
+
+        #shape{
+            width:80px;
+            height:80px;
+            background:dodgerblue;
+            border-radius:50%;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Logo Maker</h1>
+
+<div class="controls">
+    <input type="text" id="companyName" placeholder="Company Name">
+
+    <select id="fontSelect">
+        <option>Arial</option>
+        <option>Verdana</option>
+        <option>Georgia</option>
+        <option>Courier New</option>
+    </select>
+
+    <input type="color" id="colorPicker">
+
+    <button onclick="updateLogo()">Create Logo</button>
+</div>
+
+<div id="logoPreview">
+    <div id="shape"></div>
+    <h2 id="logoText">Your Logo</h2>
+</div>
+
+<script>
+    function updateLogo(){
+        let name = document.getElementById("companyName").value;
+        let font = document.getElementById("fontSelect").value;
+        let color = document.getElementById("colorPicker").value;
+
+        document.getElementById("logoText").innerHTML = name || "Your Logo";
+        document.getElementById("logoText").style.fontFamily = font;
+        document.getElementById("logoText").style.color = color;
+        document.getElementById("shape").style.background = color;
+    }
+</script>
+
+</body>
+</html>

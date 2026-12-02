@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Name Tag Generator</title>
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            background:#f0f0f0;
+        }
+
+        .controls{
+            margin:20px;
+        }
+
+        input,select,button{
+            padding:10px;
+            margin:5px;
+        }
+
+        #tag{
+            width:350px;
+            height:180px;
+            background:white;
+            border:3px solid black;
+            margin:auto;
+            position:relative;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        #hole{
+            width:20px;
+            height:20px;
+            border:2px solid black;
+            border-radius:50%;
+            position:absolute;
+            top:10px;
+            left:50%;
+            transform:translateX(-50%);
+        }
+
+        #tagName{
+            font-size:40px;
+            font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Name Tag Generator</h1>
+
+<div class="controls">
+
+    <input type="text" id="nameInput"
+    placeholder="Enter Name">
+
+    <label>Font Size</label>
+    <input type="range"
+    id="fontSize"
+    min="20"
+    max="80"
+    value="40">
+
+    <label>Font</label>
+    <select id="fontSelect">
+        <option>Arial</option>
+        <option>Verdana</option>
+        <option>Georgia</option>
+        <option>Courier New</option>
+    </select>
+
+    <label>Hole Position</label>
+    <select id="holePosition">
+        <option value="top">Top</option>
+        <option value="left">Left</option>
+        <option value="right">Right</option>
+    </select>
+
+    <button onclick="generateTag()">
+        Generate
+    </button>
+
+    <button onclick="window.print()">
+        Print
+    </button>
+
+</div>
+
+<div id="tag">
+
+    <div id="hole"></div>
+
+    <div id="tagName">
+        Your Name
+    </div>
+
+</div>
+
+<script>
+    function generateTag(){
+        let name = document.getElementById("nameInput").value;
+        let size = document.getElementById("fontSize").value;
+        let font = document.getElementById("fontSelect").value;
+        let position = document.getElementById("holePosition").value;
+        let tagName = document.getElementById("tagName");
+
+        tagName.innerHTML = name || "Your Name";
+        tagName.style.fontSize = size + "px";
+        tagName.style.fontFamily = font;
+
+        let hole = document.getElementById("hole");
+
+        if(position==="top"){
+            hole.style.top="10px";
+            hole.style.left="50%";
+            hole.style.right="";
+            hole.style.transform="translateX(-50%)";
+        }
+
+        if(position==="left"){
+            hole.style.top="50%";
+            hole.style.left="10px";
+            hole.style.right="";
+            hole.style.transform="translateY(-50%)";
+        }
+
+        if(position==="right"){
+            hole.style.top="50%";
+            hole.style.left="auto";
+            hole.style.right="10px";
+            hole.style.transform="translateY(-50%)";
+        }
+    }
+</script>
+
+</body>
+</html>

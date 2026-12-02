@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Attendance App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      width: 800px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .add-student {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .add-student input {
+      flex: 1;
+      padding: 10px;
+    }
+
+    .add-student button,
+    #exportBtn {
+      padding: 10px 15px;
+      border: none;
+      background: #0077ff;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .present {
+      background: #2ecc71;
+    }
+
+    .absent {
+      background: #e74c3c;
+    }
+
+    .action-btn {
+      border: none;
+      color: white;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>🏫 Smart Attendance App</h1>
+
+  <div class="add-student">
+    <input type="text" id="studentInput" placeholder="Enter student name">
+    <button onclick="addStudent()">Add</button>
+  </div>
+
+  <table>
+
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Present</th>
+        <th>Absent</th>
+        <th>Attendance %</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+
+    <tbody id="studentList"></tbody>
+
+  </table>
+
+  <button id="exportBtn">📁 Export CSV</button>
+
+</div>
+
+<script>
+  const studentList = document.getElementById("studentList");
+
+  function addStudent() {
+    const input = document.getElementById("studentInput");
+    const name = input.value;
+
+    if (name === "") return;
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${name}</td>
+
+      <td>
+        <button class="action-btn present" onclick="markPresent(this)">
+        ✔️
+        </button>
+      </td>
+
+      <td>
+        <button class="action-btn absent" onclick="markAbsent(this)">
+        ❌
+        </button>
+      </td>
+
+      <td class="percentage">0%</td>
+
+      <td>
+        <button class="action-btn delete-btn" onclick="deleteStudent(this)">
+        🗑️
+        </button>
+      </td>
+    `;
+
+    row.dataset.present = 0;
+    row.dataset.total = 0;
+
+    studentList.appendChild(row);
+    input.value = "";
+  }
+
+  function markPresent(button) {
+    const row = button.parentElement.parentElement;
+    row.dataset.present++;
+    row.dataset.total++;
+    updatePercentage(row);
+  }
+
+  function markAbsent(button) {
+    const row = button.parentElement.parentElement;
+    row.dataset.total++;
+    updatePercentage(row);
+  }
+
+  function updatePercentage(row) {
+    const present = Number(row.dataset.present);
+    const total = Number(row.dataset.total);
+    const percentage = ((present / total) * 100).toFixed(1);
+
+    row.querySelector(".percentage").innerText = percentage + "%";
+  }
+
+  function deleteStudent(button) {
+    button.parentElement.parentElement.remove();
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", exportCSV);
+
+  function exportCSV() {
+    let csv = "Name,Attendance Percentage\n";
+    const rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+      const name = row.children[0].innerText;
+      const percent = row.querySelector(".percentage").innerText;
+      csv += `${name},${percent}\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "attendance.csv";
+    a.click();
+  }
+</script>
+
+</body>
+</html>

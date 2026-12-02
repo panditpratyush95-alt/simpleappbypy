@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resume Builder</title>
+    <style>
+        body{
+            font-family:Arial;
+            background:#f4f4f4;
+            text-align:center;
+        }
+
+        .form{
+            margin:20px;
+        }
+
+        input,textarea,button{
+            display:block;
+            width:300px;
+            margin:10px auto;
+            padding:10px;
+        }
+
+        textarea{
+            height:100px;
+        }
+
+        #resume{
+            width:700px;
+            margin:20px auto;
+            background:white;
+            padding:25px;
+            border:2px solid black;
+            text-align:left;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Resume Builder</h1>
+
+<div class="form">
+
+    <input type="text"
+    id="name"
+    placeholder="Full Name">
+
+    <input type="email"
+    id="email"
+    placeholder="Email">
+
+    <input type="text"
+    id="phone"
+    placeholder="Phone Number">
+
+    <textarea
+    id="education"
+    placeholder="Education"></textarea>
+
+    <textarea
+    id="skills"
+    placeholder="Skills"></textarea>
+
+    <button onclick="generateResume()">
+        Generate Resume
+    </button>
+
+    <button onclick="window.print()">
+        Print Resume
+    </button>
+
+</div>
+
+<div id="resume">
+
+    <h2 id="rName">Your Name</h2>
+
+    <p id="rEmail">Email</p>
+
+    <p id="rPhone">Phone</p>
+
+    <h3>Education</h3>
+    <p id="rEducation">Education Details</p>
+
+    <h3>Skills</h3>
+    <p id="rSkills">Skills List</p>
+
+</div>
+
+<script>
+    function generateResume(){
+
+        let name =
+        document.getElementById("name").value;
+
+        let email =
+        document.getElementById("email").value;
+
+        let phone =
+        document.getElementById("phone").value;
+
+        let education =
+        document.getElementById("education").value;
+
+        let skills =
+        document.getElementById("skills").value;
+
+        document.getElementById("rName").innerHTML =
+        name || "Your Name";
+
+        document.getElementById("rEmail").innerHTML =
+        email || "Email";
+
+        document.getElementById("rPhone").innerHTML =
+        phone || "Phone";
+
+        document.getElementById("rEducation").innerHTML =
+        education || "Education Details";
+
+        document.getElementById("rSkills").innerHTML =
+        skills || "Skills List";
+    }
+</script>
+
+</body>
+</html>

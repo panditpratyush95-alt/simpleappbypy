@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Defense Center</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================
+           CYBER DEFENSE CENTER
+           STYLE SHEET
+        ========================= */
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Segoe UI',sans-serif;
+            background:#0f172a;
+            color:#e2e8f0;
+            min-height:100vh;
+        }
+
+        .app{
+            display:flex;
+            min-height:100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar{
+            width:260px;
+            background:#111827;
+            border-right:1px solid #1f2937;
+            padding:20px;
+            display:flex;
+            flex-direction:column;
+            gap:20px;
+        }
+
+        .logo{
+            font-size:22px;
+            font-weight:bold;
+            text-align:center;
+            padding:15px;
+            background:#1e293b;
+            border-radius:12px;
+        }
+
+        .nav-btn{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:#1e293b;
+            color:white;
+            cursor:pointer;
+            text-align:left;
+            transition:.3s;
+        }
+
+        .nav-btn:hover{
+            transform:translateX(5px);
+            background:#334155;
+        }
+
+        .nav-btn.active{
+            background:#2563eb;
+        }
+
+        #darkModeBtn{
+            margin-top:auto;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:#0ea5e9;
+            color:white;
+            cursor:pointer;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main{
+            flex:1;
+            padding:25px;
+            overflow-y:auto;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:25px;
+        }
+
+        .topbar h1{
+            font-size:28px;
+        }
+
+        .status-badge{
+            padding:10px 16px;
+            background:#14532d;
+            border-radius:30px;
+            font-weight:bold;
+        }
+
+        /* =========================
+           DASHBOARD CARDS
+        ========================= */
+
+        .cards{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:20px;
+            margin-bottom:25px;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.05);
+            backdrop-filter:blur(12px);
+            border:1px solid rgba(255,255,255,0.1);
+            padding:20px;
+            border-radius:18px;
+            box-shadow:0 10px 30px rgba(0,0,0,.2);
+        }
+
+        .card h3{
+            margin-bottom:10px;
+            color:#94a3b8;
+        }
+
+        .card h2{
+            font-size:34px;
+        }
+
+        /* =========================
+           PANELS
+        ========================= */
+
+        .panel{
+            background:rgba(255,255,255,0.05);
+            backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,0.1);
+            padding:20px;
+            border-radius:18px;
+            margin-bottom:20px;
+            box-shadow:0 8px 25px rgba(0,0,0,.2);
+        }
+
+        .panel h2{
+            margin-bottom:15px;
+        }
+
+        /* =========================
+           FORM CONTROLS
+        ========================= */
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-bottom:12px;
+            border:none;
+            border-radius:10px;
+            background:#1e293b;
+            color:white;
+        }
+
+        button{
+            padding:12px 18px;
+            border:none;
+            border-radius:10px;
+            cursor:pointer;
+            transition:.3s;
+        }
+
+        button:hover{
+            transform:translateY(-2px);
+        }
+
+        #loginBtn{
+            background:#2563eb;
+            color:white;
+        }
+
+        #exportTxt{
+            background:#059669;
+            color:white;
+        }
+
+        #exportCsv{
+            background:#d97706;
+            color:white;
+        }
+
+        #sendReport{
+            background:#7c3aed;
+            color:white;
+        }
+
+        /* =========================
+           PASSWORD STATUS
+        ========================= */
+
+        #passwordStrength{
+            margin-top:12px;
+            font-weight:bold;
+        }
+
+        #loginStatus{
+            margin-top:10px;
+            font-size:18px;
+        }
+
+        /* =========================
+           THREAT METER
+        ========================= */
+
+        .meter{
+            width:100%;
+            height:30px;
+            background:#1f2937;
+            border-radius:20px;
+            overflow:hidden;
+        }
+
+        .meter-fill{
+            width:10%;
+            height:100%;
+            background:#22c55e;
+            transition:.5s;
+        }
+
+        #meterText{
+            margin-top:10px;
+            font-weight:bold;
+        }
+
+        /* =========================
+           SECURITY SCORE
+        ========================= */
+
+        .score-bar{
+            width:100%;
+            height:25px;
+            background:#1f2937;
+            border-radius:20px;
+            overflow:hidden;
+        }
+
+        .score-fill{
+            width:100%;
+            height:100%;
+            background:#3b82f6;
+            transition:.5s;
+        }
+
+        #scoreText{
+            margin-top:10px;
+            font-weight:bold;
+        }
+
+        /* =========================
+           NOTIFICATIONS
+        ========================= */
+
+        #notifications{
+            list-style:none;
+        }
+
+        #notifications li{
+            background:#1e293b;
+            margin-bottom:8px;
+            padding:10px;
+            border-radius:10px;
+        }
+
+        /* =========================
+           SECURITY LOGS
+        ========================= */
+
+        #securityLogs{
+            list-style:none;
+            max-height:250px;
+            overflow-y:auto;
+        }
+
+        #securityLogs li{
+            background:#1e293b;
+            margin-bottom:8px;
+            padding:10px;
+            border-radius:10px;
+        }
+
+        /* =========================
+           CHART
+        ========================= */
+
+        canvas{
+            width:100% !important;
+            max-height:350px;
+        }
+
+        /* =========================
+           EMAIL STATUS
+        ========================= */
+
+        #emailStatus{
+            margin-top:12px;
+            font-weight:bold;
+            color:#22c55e;
+        }
+
+        /* =========================
+           DARK MODE
+        ========================= */
+
+        body.light-mode{
+            background:#f1f5f9;
+            color:#0f172a;
+        }
+
+        body.light-mode .sidebar{
+            background:white;
+        }
+
+        body.light-mode .logo,
+        body.light-mode .panel,
+        body.light-mode .card{
+            background:white;
+            color:#0f172a;
+            border:1px solid #cbd5e1;
+        }
+
+        body.light-mode input{
+            background:#e2e8f0;
+            color:black;
+        }
+
+        body.light-mode #notifications li,
+        body.light-mode #securityLogs li{
+            background:#e2e8f0;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media(max-width:900px){
+
+            .app{
+                flex-direction:column;
+            }
+
+            .sidebar{
+                width:100%;
+                border-right:none;
+                border-bottom:1px solid #1f2937;
+            }
+
+            .cards{
+                grid-template-columns:1fr;
+            }
+        }
+
+        @media(max-width:600px){
+
+            .topbar{
+                flex-direction:column;
+                gap:10px;
+            }
+
+            .topbar h1{
+                font-size:22px;
+                text-align:center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🛡️ Cyber Defense Center
+        </div>
+
+        <nav>
+
+            <button class="nav-btn active">
+                📊 Dashboard
+            </button>
+
+            <button class="nav-btn">
+                🔐 Login Monitor
+            </button>
+
+            <button class="nav-btn">
+                🚨 Threat Center
+            </button>
+
+            <button class="nav-btn">
+                🔔 Notifications
+            </button>
+
+            <button class="nav-btn">
+                📁 Reports
+            </button>
+
+            <button class="nav-btn">
+                ⚙ Settings
+            </button>
+
+        </nav>
+
+        <button id="darkModeBtn">
+            🌙 Dark Mode
+        </button>
+
+    </aside>
+
+    <!-- Main -->
+
+    <main class="main">
+
+        <!-- Header -->
+
+        <header class="topbar">
+
+            <h1>
+                Security Operations Dashboard
+            </h1>
+
+            <div class="status-badge">
+                🟢 Protected
+            </div>
+
+        </header>
+
+        <!-- Cards -->
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>Successful Logins</h3>
+                <h2 id="successCount">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Failed Attempts</h3>
+                <h2 id="failCount">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Threat Level</h3>
+                <h2 id="threatLevel">
+                    LOW
+                </h2>
+            </div>
+
+            <div class="card">
+                <h3>Security Score</h3>
+                <h2 id="securityScore">
+                    100
+                </h2>
+            </div>
+
+        </section>
+
+        <!-- Login Simulator -->
+
+        <section class="panel">
+
+            <h2>
+                🔐 Authentication Simulator
+            </h2>
+
+            <input
+            type="text"
+            id="username"
+            placeholder="Username">
+
+            <input
+            type="password"
+            id="password"
+            placeholder="Password">
+
+            <button id="loginBtn">
+                Login
+            </button>
+
+            <div id="passwordStrength">
+                Password Strength:
+            </div>
+
+            <div id="loginStatus"></div>
+
+        </section>
+
+        <!-- Threat Meter -->
+
+        <section class="panel">
+
+            <h2>
+                🚨 Threat Meter
+            </h2>
+
+            <div class="meter">
+
+                <div
+                id="meterFill"
+                class="meter-fill">
+                </div>
+
+            </div>
+
+            <p id="meterText">
+                Threat Level: LOW
+            </p>
+
+        </section>
+
+        <!-- Activity Chart -->
+
+        <section class="panel">
+
+            <h2>
+                📈 Activity Monitoring
+            </h2>
+
+            <canvas
+            id="activityChart">
+            </canvas>
+
+        </section>
+
+        <!-- Security Score -->
+
+        <section class="panel">
+
+            <h2>
+                🛡 Security Score
+            </h2>
+
+            <div class="score-bar">
+
+                <div
+                id="scoreFill"
+                class="score-fill">
+                </div>
+
+            </div>
+
+            <p id="scoreText">
+                100/100
+            </p>
+
+        </section>
+
+        <!-- Notification Center -->
+
+        <section class="panel">
+
+            <h2>
+                🔔 Notification Center
+            </h2>
+
+            <ul id="notifications">
+
+            </ul>
+
+        </section>
+
+        <!-- Device Info -->
+
+        <section class="panel">
+
+            <h2>
+                🌍 Device Information
+            </h2>
+
+            <p id="browserInfo"></p>
+            <p id="platformInfo"></p>
+
+        </section>
+
+        <!-- Logs -->
+
+        <section class="panel">
+
+            <h2>
+                📋 Security Event Log
+            </h2>
+
+            <ul id="securityLogs">
+
+            </ul>
+
+            <button id="exportTxt">
+                Export TXT
+            </button>
+
+            <button id="exportCsv">
+                Export CSV
+            </button>
+
+        </section>
+
+        <!-- Email Reports -->
+
+        <section class="panel">
+
+            <h2>
+                📧 Email Report Simulator
+            </h2>
+
+            <input
+            type="email"
+            id="emailInput"
+            placeholder="Enter Email">
+
+            <button id="sendReport">
+                Send Security Report
+            </button>
+
+            <div id="emailStatus">
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    // =========================
+    // CYBER DEFENSE CENTER
+    // =========================
+
+    // Demo users
+    const users = {
+        admin: "Cyber123!",
+        student: "Security456!",
+        teacher: "School789!"
+    };
+
+    // Statistics
+    let successCount = 0;
+    let failCount = 0;
+    let failedAttempts = 0;
+    let locked = false;
+
+    // Chart data
+    let chartLabels = [];
+    let chartValues = [];
+
+    // Elements
+    const successEl = document.getElementById("successCount");
+    const failEl = document.getElementById("failCount");
+    const threatEl = document.getElementById("threatLevel");
+    const scoreEl = document.getElementById("securityScore");
+    const meterFill = document.getElementById("meterFill");
+    const meterText = document.getElementById("meterText");
+    const scoreFill = document.getElementById("scoreFill");
+    const scoreText = document.getElementById("scoreText");
+
+    // =========================
+    // ACTIVITY CHART
+    // =========================
+
+    const ctx = document.getElementById("activityChart");
+
+    const activityChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: "Security Events",
+                data: chartValues,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    function addChartPoint(value) {
+
+        const now = new Date().toLocaleTimeString();
+
+        chartLabels.push(now);
+        chartValues.push(value);
+
+        if (chartLabels.length > 10) {
+            chartLabels.shift();
+            chartValues.shift();
+        }
+
+        activityChart.update();
+    }
+
+    // =========================
+    // LOGS
+    // =========================
+
+    function addLog(message) {
+
+        const log = document.createElement("li");
+
+        log.textContent =
+            new Date().toLocaleTimeString() +
+            " - " +
+            message;
+
+        document
+            .getElementById("securityLogs")
+            .prepend(log);
+    }
+
+    function addNotification(message) {
+
+        const note = document.createElement("li");
+
+        note.textContent =
+            new Date().toLocaleTimeString() +
+            " - " +
+            message;
+
+        document
+            .getElementById("notifications")
+            .prepend(note);
+    }
+
+    // =========================
+    // PASSWORD STRENGTH
+    // =========================
+
+    function passwordStrength(password) {
+
+        let score = 0;
+
+        if (password.length >= 8) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+
+        if (score <= 2) return "Weak";
+        if (score <= 4) return "Medium";
+
+        return "Strong";
+    }
+
+    // =========================
+    // THREAT LEVEL
+    // =========================
+
+    function updateThreat() {
+
+        let level = "LOW";
+        let width = "15%";
+
+        if (failCount >= 3) {
+            level = "MEDIUM";
+            width = "50%";
+        }
+
+        if (failCount >= 5) {
+            level = "HIGH";
+            width = "100%";
+        }
+
+        threatEl.textContent = level;
+        meterText.textContent =
+            "Threat Level: " + level;
+
+        meterFill.style.width = width;
+
+        if (level === "LOW")
+            meterFill.style.background = "#22c55e";
+
+        if (level === "MEDIUM")
+            meterFill.style.background = "#facc15";
+
+        if (level === "HIGH")
+            meterFill.style.background = "#ef4444";
+    }
+
+    // =========================
+    // SECURITY SCORE
+    // =========================
+
+    function updateScore() {
+
+        let score =
+            100 - (failCount * 5);
+
+        if (score < 0)
+            score = 0;
+
+        scoreEl.textContent = score;
+        scoreText.textContent =
+            score + "/100";
+
+        scoreFill.style.width =
+            score + "%";
+    }
+
+    // =========================
+    // LOCKOUT
+    // =========================
+
+    function startLockout() {
+
+        locked = true;
+
+        let countdown = 30;
+
+        addNotification(
+            "Account temporarily locked"
+        );
+
+        const timer = setInterval(() => {
+
+            document
+                .getElementById("loginStatus")
+                .textContent =
+                "🚫 Locked (" +
+                countdown +
+                "s)";
+
+            countdown--;
+
+            if (countdown < 0) {
+
+                clearInterval(timer);
+
+                locked = false;
+                failedAttempts = 0;
+
+                document
+                    .getElementById("loginStatus")
+                    .textContent =
+                    "✅ Account unlocked";
+
+                addNotification(
+                    "Account unlocked"
+                );
+            }
+
+        }, 1000);
+    }
+
+    // =========================
+    // LOGIN
+    // =========================
+
+    document
+    .getElementById("loginBtn")
+    .addEventListener("click", () => {
+
+        if (locked)
+            return;
+
+        const username =
+            document
+            .getElementById("username")
+            .value
+            .trim();
+
+        const password =
+            document
+            .getElementById("password")
+            .value;
+
+        const strength =
+            passwordStrength(password);
+
+        document
+            .getElementById("passwordStrength")
+            .textContent =
+            "Password Strength: " +
+            strength;
+
+        if (
+            users[username] === password
+        ) {
+
+            successCount++;
+
+            successEl.textContent =
+                successCount;
+
+            document
+                .getElementById("loginStatus")
+                .textContent =
+                "✅ Login Successful";
+
+            addLog(
+                "Successful login (" +
+                username +
+                ")"
+            );
+
+            addNotification(
+                "User authenticated"
+            );
+
+            addChartPoint(successCount);
+
+            failedAttempts = 0;
+
+        } else {
+
+            failCount++;
+            failedAttempts++;
+
+            failEl.textContent =
+                failCount;
+
+            document
+                .getElementById("loginStatus")
+                .textContent =
+                "❌ Invalid credentials";
+
+            addLog(
+                "Failed login (" +
+                username +
+                ")"
+            );
+
+            addNotification(
+                "Failed login detected"
+            );
+
+            addChartPoint(failCount);
+
+            if (failedAttempts === 3) {
+
+                alert(
+                    "⚠ Security Alert: Multiple failed attempts!"
+                );
+
+                addNotification(
+                    "Security alert triggered"
+                );
+            }
+
+            if (failedAttempts >= 5) {
+
+                addLog(
+                    "Lockout activated"
+                );
+
+                startLockout();
+            }
+        }
+
+        updateThreat();
+        updateScore();
+
+    });
+
+    // =========================
+    // DARK MODE
+    // =========================
+
+    document
+    .getElementById("darkModeBtn")
+    .addEventListener("click", () => {
+
+        document.body.classList.toggle(
+            "light-mode"
+        );
+
+    });
+
+    // =========================
+    // DEVICE INFO
+    // =========================
+
+    document
+    .getElementById("browserInfo")
+    .textContent =
+    "Browser: " +
+    navigator.userAgent;
+
+    document
+    .getElementById("platformInfo")
+    .textContent =
+    "Platform: " +
+    navigator.platform;
+
+    // =========================
+    // EXPORT TXT
+    // =========================
+
+    document
+    .getElementById("exportTxt")
+    .addEventListener("click", () => {
+
+        let content = "";
+
+        document
+        .querySelectorAll(
+            "#securityLogs li"
+        )
+        .forEach(item => {
+
+            content +=
+            item.textContent + "\n";
+
+        });
+
+        const blob =
+            new Blob(
+                [content],
+                {
+                    type:
+                    "text/plain"
+                }
+            );
+
+        const a =
+            document
+            .createElement("a");
+
+        a.href =
+            URL.createObjectURL(blob);
+
+        a.download =
+            "security_logs.txt";
+
+        a.click();
+
+    });
+
+    // =========================
+    // EXPORT CSV
+    // =========================
+
+    document
+    .getElementById("exportCsv")
+    .addEventListener("click", () => {
+
+        let csv =
+            "Event\n";
+
+        document
+        .querySelectorAll(
+            "#securityLogs li"
+        )
+        .forEach(item => {
+
+            csv +=
+            `"${item.textContent}"\n`;
+
+        });
+
+        const blob =
+            new Blob(
+                [csv],
+                {
+                    type:
+                    "text/csv"
+                }
+            );
+
+        const a =
+            document
+            .createElement("a");
+
+        a.href =
+            URL.createObjectURL(blob);
+
+        a.download =
+            "security_logs.csv";
+
+        a.click();
+
+    });
+
+    // =========================
+    // EMAIL REPORT SIMULATOR
+    // =========================
+
+    document
+    .getElementById("sendReport")
+    .addEventListener("click", () => {
+
+        const email =
+            document
+            .getElementById("emailInput")
+            .value;
+
+        if (!email) {
+
+            alert(
+                "Enter an email address"
+            );
+
+            return;
+        }
+
+        document
+        .getElementById("emailStatus")
+        .textContent =
+        "📧 Security report sent to " +
+        email +
+        " (simulation)";
+
+        addNotification(
+            "Security report generated"
+        );
+
+    });
+
+    // =========================
+    // STARTUP
+    // =========================
+
+    addNotification(
+        "Cyber Defense Center initialized"
+    );
+
+    updateThreat();
+    updateScore();
+</script>
+
+</body>
+</html>

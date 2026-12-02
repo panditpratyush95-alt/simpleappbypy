@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flashcard Study App</title>
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            background:#f4f4f4;
+        }
+
+        .form{
+            margin:20px;
+        }
+
+        input,select,button{
+            padding:10px;
+            margin:5px;
+        }
+
+        #card{
+            width:350px;
+            height:200px;
+            margin:auto;
+            background:white;
+            border:2px solid black;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            cursor:pointer;
+            font-size:22px;
+            font-weight:bold;
+        }
+
+        .buttons{
+            margin-top:20px;
+        }
+
+        #progress{
+            margin-top:15px;
+            font-size:18px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Flashcard Study App</h1>
+
+<div class="form">
+    <input type="text" id="question" placeholder="Question">
+    <input type="text" id="answer" placeholder="Answer">
+
+    <select id="subject">
+        <option>Math</option>
+        <option>Science</option>
+        <option>English</option>
+        <option>History</option>
+    </select>
+
+    <button onclick="addCard()">Add Flashcard</button>
+</div>
+
+<div id="card" onclick="flipCard()">
+    <p id="cardText">No Flashcards Yet</p>
+</div>
+
+<div class="buttons">
+    <button onclick="previousCard()">Previous</button>
+    <button onclick="nextCard()">Next</button>
+</div>
+
+<p id="progress">0 / 0</p>
+
+<script>
+    let cards = [];
+    let currentIndex = 0;
+    let showingAnswer = false;
+
+    function addCard(){
+        let question = document.getElementById("question").value;
+        let answer = document.getElementById("answer").value;
+        let subject = document.getElementById("subject").value;
+
+        if(question === "" || answer === ""){
+            return;
+        }
+
+        cards.push({
+            question,
+            answer,
+            subject
+        });
+
+        currentIndex = cards.length - 1;
+
+        showCard();
+        
+        document.getElementById("question").value = "";
+        document.getElementById("answer").value = "";
+    }
+
+    function showCard(){
+        if(cards.length === 0){
+            return;
+        }
+
+        showingAnswer = false;
+
+        document.getElementById("cardText").innerHTML =
+        "[" + cards[currentIndex].subject + "]<br><br>" +
+        cards[currentIndex].question;
+
+        updateProgress();
+    }
+
+    function flipCard(){
+        if(cards.length === 0){
+            return;
+        }
+
+        if(showingAnswer){
+            document.getElementById("cardText").innerHTML =
+            "[" + cards[currentIndex].subject + "]<br><br>" +
+            cards[currentIndex].question;
+
+            showingAnswer = false;
+        }
+        else{
+            document.getElementById("cardText").innerHTML =
+            cards[currentIndex].answer;
+
+            showingAnswer = true;
+        }
+    }
+
+    function nextCard(){
+        if(cards.length === 0){
+            return;
+        }
+
+        currentIndex = (currentIndex + 1) % cards.length;
+
+        showCard();
+    }
+
+    function previousCard(){
+        if(cards.length === 0){
+            return;
+        }
+
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+
+        showCard();
+    }
+
+    function updateProgress(){
+        document.getElementById("progress").innerHTML =
+        (currentIndex + 1) + " / " + cards.length;
+    }
+</script>
+
+</body>
+</html>

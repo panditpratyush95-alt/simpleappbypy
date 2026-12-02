@@ -1,0 +1,5 @@
+| Username | Password     |
+| -------- | ------------ |
+| admin    | Cyber123!    |
+| student  | Security456! |
+| teacher  | School789!   |

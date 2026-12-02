@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Backup Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        body { background-color: #0b1120; color: #f8fafc; font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow: hidden; }
+        .glass-card { background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.1); }
+        .log-container::-webkit-scrollbar { width: 6px; }
+        .log-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        .log-container::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .shutdown-overlay { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <nav class="h-16 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between px-6 shrink-0">
+        <div class="flex items-center gap-3">
+            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+            <h1 class="text-lg font-semibold tracking-wide text-slate-200">SecureSync <span class="text-blue-500">Archiver</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="status-indicator"></span>
+                <span class="text-sm text-slate-400 font-medium" id="status-text">System Ready</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main class="flex-1 overflow-y-auto p-6 relative" id="main-content">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Left Column: Configuration -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Source & Target Configuration -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-base font-semibold text-slate-300 mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        Archive Configuration
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Source Folder -->
+                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1">Source Target</p>
+                                <p class="text-sm text-slate-200 truncate mb-4" id="source-path">Not selected</p>
+                            </div>
+                            <button id="btn-select-source" class="w-full py-2 px-4 bg-slate-700 hover:bg-slate-600 text-sm font-medium rounded-lg transition-colors border border-slate-600">
+                                Select Folder to Backup
+                            </button>
+                        </div>
+
+                        <!-- Destination Folder -->
+                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1">Backup Destination</p>
+                                <p class="text-sm text-slate-200 truncate mb-4" id="dest-path">Not selected</p>
+                            </div>
+                            <button id="btn-select-dest" class="w-full py-2 px-4 bg-slate-700 hover:bg-slate-600 text-sm font-medium rounded-lg transition-colors border border-slate-600">
+                                Select Save Location
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Logs -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl flex flex-col h-72">
+                    <h2 class="text-base font-semibold text-slate-300 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M4 12a8 8 0 1116 0 8 8 0 01-16 0z"></path></svg>
+                        System Logs
+                    </h2>
+                    <div id="log-window" class="flex-1 bg-[#0a0a0a] rounded-xl border border-slate-800 p-4 font-mono text-xs text-slate-300 overflow-y-auto log-container space-y-1">
+                        <div class="text-blue-400">[SYSTEM] Initialization sequence started.</div>
+                        <div class="text-slate-500">[SYSTEM] Waiting for user configuration...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats & Action -->
+            <div class="space-y-6">
+                <!-- Statistics -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-base font-semibold text-slate-300 mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        Archive Analytics
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+                            <span class="text-sm text-slate-400">Total Files</span>
+                            <span class="text-lg font-bold text-white" id="stat-files">0</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+                            <span class="text-sm text-slate-400">Total Size</span>
+                            <span class="text-lg font-bold text-blue-400" id="stat-size">0 B</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-400">Status</span>
+                            <span class="text-xs font-semibold px-2 py-1 bg-slate-800 text-slate-300 rounded-md" id="stat-status">Pending</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Execution Panel -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl border-t-4 border-t-blue-500">
+                    <div class="mb-6">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-400 font-medium">Archiving Progress</span>
+                            <span class="text-blue-400 font-bold" id="progress-percent">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-3">
+                            <div class="bg-blue-500 h-3 rounded-full transition-all duration-300" id="progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <button id="btn-start" disabled class="w-full py-4 px-4 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        EXECUTE BACKUP
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shutdown Overlay (Hidden initially) -->
+        <div id="shutdown-overlay" class="absolute inset-0 shutdown-overlay z-50 hidden flex-col items-center justify-center text-center p-6">
+            <svg class="w-24 h-24 text-red-500 mb-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <h1 class="text-4xl font-extrabold text-white tracking-widest mb-2">SYSTEM OFFLINE</h1>
+            <p class="text-slate-300 max-w-md mx-auto text-lg mb-8">Backup operations completed successfully. The application interface has been locked to prevent unauthorized duplication.</p>
+            <div class="px-6 py-3 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg text-sm font-mono">
+                Safe to close browser tab.
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // DOM Elements
+        const btnSelectSource = document.getElementById('btn-select-source');
+        const btnSelectDest = document.getElementById('btn-select-dest');
+        const btnStart = document.getElementById('btn-start');
+        const sourcePathText = document.getElementById('source-path');
+        const destPathText = document.getElementById('dest-path');
+        const logWindow = document.getElementById('log-window');
+        const statFiles = document.getElementById('stat-files');
+        const statSize = document.getElementById('stat-size');
+        const statStatus = document.getElementById('stat-status');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const statusIndicator = document.getElementById('status-indicator');
+        const statusText = document.getElementById('status-text');
+        const shutdownOverlay = document.getElementById('shutdown-overlay');
+
+        // State
+        let sourceHandle = null;
+        let destHandle = null;
+        let filesToBackup = [];
+        let totalBytes = 0;
+
+        // Utilities
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        }
+
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const div = document.createElement('div');
+            
+            if (type === 'error') div.className = 'text-red-400';
+            else if (type === 'success') div.className = 'text-emerald-400';
+            else if (type === 'warn') div.className = 'text-yellow-400';
+            else div.className = 'text-slate-300';
+
+            div.textContent = `[${time}] ${message}`;
+            logWindow.appendChild(div);
+            logWindow.scrollTop = logWindow.scrollHeight; // Auto-scroll
+        }
+
+        function checkReadiness() {
+            if (sourceHandle && destHandle && filesToBackup.length > 0) {
+                btnStart.disabled = false;
+                statStatus.textContent = "Ready to Run";
+                statStatus.className = "text-xs font-semibold px-2 py-1 bg-blue-500/20 text-blue-400 rounded-md border border-blue-500/30";
+            } else {
+                btnStart.disabled = true;
+            }
+        }
+
+        // Recursive function to get all files from directory handle
+        async function getFilesFromDirectory(dirHandle, path = '') {
+            let files = [];
+            for await (const entry of dirHandle.values()) {
+                if (entry.kind === 'file') {
+                    const file = await entry.getFile();
+                    files.push({ file, path: path + entry.name });
+                    totalBytes += file.size;
+                } else if (entry.kind === 'directory') {
+                    const nestedFiles = await getFilesFromDirectory(entry, path + entry.name + '/');
+                    files.push(...nestedFiles);
+                }
+            }
+            return files;
+        }
+
+        // Event Listeners
+        btnSelectSource.addEventListener('click', async () => {
+            try {
+                if (!window.showDirectoryPicker) {
+                    log('File System Access API not supported in this browser. Please use Chrome or Edge.', 'error');
+                    return;
+                }
+
+                sourceHandle = await window.showDirectoryPicker({ mode: 'read' });
+                sourcePathText.textContent = sourceHandle.name;
+                log(`Scanning source folder: /${sourceHandle.name}...`, 'info');
+                
+                // Reset stats
+                filesToBackup = [];
+                totalBytes = 0;
+                statFiles.textContent = 'Scanning...';
+                statSize.textContent = 'Scanning...';
+
+                // Scan files
+                filesToBackup = await getFilesFromDirectory(sourceHandle, sourceHandle.name + '/');
+                
+                statFiles.textContent = filesToBackup.length.toLocaleString();
+                statSize.textContent = formatBytes(totalBytes);
+                log(`Scan complete. Found ${filesToBackup.length} files (${formatBytes(totalBytes)}).`, 'success');
+                
+                checkReadiness();
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    log(`Source selection failed: ${err.message}`, 'error');
+                }
+            }
+        });
+
+        btnSelectDest.addEventListener('click', async () => {
+            try {
+                // We request readwrite mode so we can save the ZIP file here directly
+                destHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                destPathText.textContent = destHandle.name;
+                log(`Destination set to: /${destHandle.name}`, 'success');
+                checkReadiness();
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    log(`Destination selection failed: ${err.message}`, 'error');
+                }
+            }
+        });
+
+        btnStart.addEventListener('click', async () => {
+            // Lock UI
+            btnStart.disabled = true;
+            btnSelectSource.disabled = true;
+            btnSelectDest.disabled = true;
+            statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse";
+            statusText.textContent = "Archiving in Progress";
+            statStatus.textContent = "Processing";
+            statStatus.className = "text-xs font-semibold px-2 py-1 bg-blue-500/20 text-blue-400 rounded-md border border-blue-500/30";
+
+            log('Initializing JSZip engine...', 'info');
+
+            try {
+                const zip = new JSZip();
+
+                // Add files to zip
+                log('Buffering files into archive...', 'info');
+                for (const item of filesToBackup) {
+                    zip.file(item.path, item.file);
+                }
+
+                // Generate ZIP Date Name
+                const dateStr = new Date().toISOString().replace(/[:.]/g, '-');
+                const zipFilename = `Backup_${sourceHandle.name}_${dateStr}.zip`;
+
+                log(`Generating encrypted payload: ${zipFilename}...`, 'info');
+
+                // Generate ZIP Blob
+                const zipContent = await zip.generateAsync({
+                    type: "blob",
+                    compression: "DEFLATE",
+                    compressionOptions: { level: 6 },
+                    streamFiles: true
+                }, function updateCallback(metadata) {
+                    const percent = metadata.percent.toFixed(1);
+                    progressBar.style.width = percent + '%';
+                    progressPercent.textContent = percent + '%';
+                    
+                    // Throttle log output to prevent UI freeze
+                    if (metadata.currentFile && Math.random() < 0.05) {
+                        log(`Compressing: ${metadata.currentFile}`, 'info');
+                    }
+                });
+
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+                log('Compression complete. Writing to destination folder...', 'success');
+
+                // Save directly to Destination Folder using File System Access API
+                const fileHandle = await destHandle.getFileHandle(zipFilename, { create: true });
+                const writable = await fileHandle.createWritable();
+                await writable.write(zipContent);
+                await writable.close();
+
+                log(`Backup saved successfully to /${destHandle.name}/${zipFilename}`, 'success');
+                
+                // Trigger Shutdown
+                setTimeout(triggerShutdown, 1500);
+
+            } catch (err) {
+                log(`CRITICAL ERROR: ${err.message}`, 'error');
+                statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse";
+                statusText.textContent = "System Fault";
+                statStatus.textContent = "Failed";
+                statStatus.className = "text-xs font-semibold px-2 py-1 bg-red-500/20 text-red-400 rounded-md border border-red-500/30";
+            }
+        });
+
+        function triggerShutdown() {
+            log('Executing lockdown protocol...', 'warn');
+            
+            // Clear memory buffers
+            filesToBackup = null;
+            sourceHandle = null;
+            destHandle = null;
+            
+            // Activate overlay
+            shutdownOverlay.classList.remove('hidden');
+            shutdownOverlay.classList.add('flex');
+            
+            // Update top nav status
+            statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-red-600";
+            statusText.textContent = "System Offline";
+            statusText.classList.replace('text-slate-400', 'text-red-500');
+        }
+
+    </script>
+</body>
+</html>

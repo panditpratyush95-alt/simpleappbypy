@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Homework Tracker</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+            text-align:center;
+        }
+
+        .container{
+            width:400px;
+            margin:50px auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+        }
+
+        input{
+            padding:10px;
+            margin:5px;
+        }
+
+        button{
+            padding:10px;
+            cursor:pointer;
+        }
+
+        li{
+            list-style:none;
+            margin:10px;
+            padding:10px;
+            background:#eee;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📅 Homework Tracker</h1>
+
+    <input type="text" id="subject" placeholder="Subject">
+    <input type="date" id="date">
+
+    <button onclick="addHomework()">Add</button>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+    function addHomework(){
+        let subject = document.getElementById("subject").value;
+        let date = document.getElementById("date").value;
+
+        if(subject === "" || date === ""){
+            alert("Fill all fields");
+            return;
+        }
+
+        let li = document.createElement("li");
+
+        li.innerHTML =
+            `${subject} - ${date}
+             <button onclick="this.parentElement.style.textDecoration='line-through'">
+             Done
+             </button>
+             <button onclick="this.parentElement.remove()">
+             Delete
+             </button>`;
+
+        document.getElementById("list").appendChild(li);
+
+        document.getElementById("subject").value = "";
+    }
+</script>
+
+</body>
+</html>

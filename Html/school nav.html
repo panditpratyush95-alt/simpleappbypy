@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>School Campus Navigator</title>
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            background:#f4f4f4;
+        }
+
+        #searchBox{
+            padding:10px;
+            width:250px;
+        }
+
+        button{
+            padding:10px;
+            margin:5px;
+        }
+
+        #campusMap{
+            width:600px;
+            margin:30px auto;
+            border:2px solid black;
+            padding:20px;
+            background:white;
+        }
+
+        .building{
+            width:140px;
+            height:80px;
+            font-size:16px;
+        }
+
+        #infoBox{
+            width:500px;
+            margin:20px auto;
+            padding:15px;
+            background:white;
+            border:1px solid black;
+        }
+    </style>
+</head>
+<body>
+
+<h1>School Campus Navigator</h1>
+
+<input
+type="text"
+id="searchBox"
+placeholder="Search Location">
+
+<button onclick="searchLocation()">
+Search
+</button>
+
+<div id="campusMap">
+
+    <button class="building"
+    onclick="showInfo('Library')">
+    Library
+    </button>
+
+    <button class="building"
+    onclick="showInfo('Science Lab')">
+    Science Lab
+    </button>
+
+    <button class="building"
+    onclick="showInfo('Computer Lab')">
+    Computer Lab
+    </button>
+
+    <button class="building"
+    onclick="showInfo('Auditorium')">
+    Auditorium
+    </button>
+
+</div>
+
+<div id="infoBox">
+Select a building to view details.
+</div>
+
+<script>
+    const locations = {
+        "Library":
+        "Library - Books, Study Area, Reading Room",
+
+        "Science Lab":
+        "Science Lab - Physics, Chemistry, Biology",
+
+        "Computer Lab":
+        "Computer Lab - Programming and IT Classes",
+
+        "Auditorium":
+        "Auditorium - Events, Functions, Assemblies"
+    };
+
+    function showInfo(location){
+        document.getElementById("infoBox").innerHTML =
+        locations[location];
+    }
+
+    function searchLocation(){
+        let search =
+        document.getElementById("searchBox")
+        .value
+        .trim();
+
+        if(locations[search]){
+            document.getElementById("infoBox")
+            .innerHTML =
+            locations[search];
+        }
+        else{
+            document.getElementById("infoBox")
+            .innerHTML =
+            "Location not found.";
+        }
+    }
+</script>
+
+</body>
+</html>

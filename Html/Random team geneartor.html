@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Random Team Generator</title>
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            background:#f4f4f4;
+        }
+
+        textarea{
+            width:400px;
+            height:200px;
+            padding:10px;
+            margin:10px;
+        }
+
+        input{
+            padding:10px;
+            width:120px;
+        }
+
+        button{
+            padding:10px 20px;
+            margin:10px;
+            cursor:pointer;
+        }
+
+        #result{
+            width:600px;
+            margin:20px auto;
+            text-align:left;
+            background:white;
+            padding:20px;
+            border:2px solid black;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Random Team Generator</h1>
+
+<textarea
+id="names"
+placeholder="Enter one student name per line"></textarea>
+
+<br>
+
+<input
+type="number"
+id="teamCount"
+min="2"
+value="2"
+placeholder="Number of Teams">
+
+<br>
+
+<button onclick="generateTeams()">
+Generate Teams
+</button>
+
+<div id="result"></div>
+
+<script>
+    function generateTeams(){
+        let names =
+        document.getElementById("names")
+        .value
+        .split("\n")
+        .filter(name => name.trim() !== "");
+
+        let teamCount =
+        parseInt(
+            document.getElementById("teamCount").value
+        );
+
+        if(names.length === 0){
+            return;
+        }
+
+        // Shuffle names
+        for(let i = names.length - 1; i > 0; i--){
+            let j =
+            Math.floor(Math.random() * (i + 1));
+
+            [names[i], names[j]] =
+            [names[j], names[i]];
+        }
+
+        let teams = [];
+
+        for(let i = 0; i < teamCount; i++){
+            teams.push([]);
+        }
+
+        for(let i = 0; i < names.length; i++){
+            teams[i % teamCount].push(names[i]);
+        }
+
+        let output = "";
+
+        teams.forEach((team,index)=>{
+            output +=
+            `<h3>Team ${index + 1}</h3><ul>`;
+
+            team.forEach(member=>{
+                output += `<li>${member}</li>`;
+            });
+
+            output += "</ul>";
+        });
+
+        document.getElementById("result")
+        .innerHTML = output;
+    }
+</script>
+
+</body>
+</html>

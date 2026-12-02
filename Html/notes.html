@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Notes App</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:20px;
+background:#f4f4f4;
+}
+
+textarea{
+width:100%;
+height:150px;
+padding:10px;
+font-size:16px;
+}
+
+button{
+margin-top:10px;
+padding:10px 20px;
+background:#4CAF50;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:20px;
+margin-bottom:10px;
+}
+
+.note{
+background:white;
+padding:10px;
+margin-top:10px;
+border-radius:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>📝 Notes App</h1>
+
+<textarea id="noteInput" placeholder="Write note..."></textarea>
+
+<button onclick="saveNote()">Save Note</button>
+
+<input type="text" id="search" placeholder="Search notes..." onkeyup="searchNotes()">
+
+<div id="notesContainer"></div>
+
+<script>
+
+window.onload = loadNotes;
+
+function saveNote(){
+
+const text = document.getElementById("noteInput").value;
+
+if(text === "") return;
+
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+notes.push(text);
+
+localStorage.setItem("notes", JSON.stringify(notes));
+
+document.getElementById("noteInput").value = "";
+
+loadNotes();
+}
+
+function loadNotes(){
+
+const container = document.getElementById("notesContainer");
+
+container.innerHTML = "";
+
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+notes.forEach(note => {
+
+const div = document.createElement("div");
+
+div.className = "note";
+
+div.innerText = note;
+
+container.appendChild(div);
+
+});
+}
+
+function searchNotes(){
+
+const search = document.getElementById("search").value.toLowerCase();
+
+const notes = document.querySelectorAll(".note");
+
+notes.forEach(note => {
+
+note.style.display = note.innerText.toLowerCase().includes(search)
+? "block"
+: "none";
+
+});
+}
+
+</script>
+
+</body>
+</html>

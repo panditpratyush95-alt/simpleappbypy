@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unit Converter</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            text-align:center;
+            background:#f4f4f4;
+        }
+
+        .container{
+            width:350px;
+            margin:80px auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.2);
+        }
+
+        input, select{
+            width:80%;
+            padding:10px;
+            margin:10px;
+        }
+
+        button{
+            padding:10px 20px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔢 Unit Converter</h1>
+
+    <input type="number" id="value" placeholder="Enter value">
+
+    <select id="conversion">
+        <option value="cmToIn">cm → inches</option>
+        <option value="inToCm">inches → cm</option>
+        <option value="kgToLb">kg → pounds</option>
+        <option value="lbToKg">pounds → kg</option>
+        <option value="cToF">Celsius → Fahrenheit</option>
+        <option value="fToC">Fahrenheit → Celsius</option>
+    </select>
+
+    <br><br>
+
+    <button onclick="convert()">Convert</button>
+
+    <h2 id="result">Result: -</h2>
+</div>
+
+<script>
+    function convert() {
+        let value = parseFloat(document.getElementById("value").value);
+        let type = document.getElementById("conversion").value;
+        let result;
+
+        if (isNaN(value)) {
+            document.getElementById("result").textContent = "Result: Please enter a valid number";
+            return;
+        }
+
+        switch(type) {
+            case "cmToIn":
+                result = value / 2.54;
+                break;
+
+            case "inToCm":
+                result = value * 2.54;
+                break;
+
+            case "kgToLb":
+                result = value * 2.20462;
+                break;
+
+            case "lbToKg":
+                result = value / 2.20462;
+                break;
+
+            case "cToF":
+                result = (value * 9/5) + 32;
+                break;
+
+            case "fToC":
+                result = (value - 32) * 5/9;
+                break;
+        }
+
+        document.getElementById("result").textContent =
+            "Result: " + result.toFixed(2);
+    }
+</script>
+
+</body>
+</html>
