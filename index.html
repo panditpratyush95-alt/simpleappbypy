@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<meta name="description" content="Simple Apps by Py - a collection of useful web and Python applications.">
+<title>Simple Apps by Py</title>
+
+<style>
+:root {
+    --bg: #080d19;
+    --card: #121d32;
+    --text: #edf4ff;
+    --muted: #9eacc3;
+    --accent: #62d6c5;
+    --blue: #68a9ff;
+    --border: rgba(148,173,211,.16);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 12% 0%, rgba(44,115,154,.22), transparent 34rem),
+        radial-gradient(ellipse at 90% 12%, rgba(55,91,169,.19), transparent 30rem),
+        var(--bg);
+}
+
+.container {
+    width: min(1160px, calc(100% - 36px));
+    margin: auto;
+}
+
+header {
+    padding: 65px 0 35px;
+}
+
+.topline {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: #b8c8df;
+    background: rgba(17,26,45,.55);
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+}
+
+h1 {
+    margin: 22px 0 12px;
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -3px;
+}
+
+h1 span {
+    color: var(--accent);
+}
+
+.intro {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0 35px;
+}
+
+.search {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(17,26,45,.8);
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.search:focus {
+    border-color: var(--blue);
+}
+
+.count {
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 35px 0 17px;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.section-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 16px;
+    padding-bottom: 35px;
+}
+
+.app {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: linear-gradient(145deg, #142036, #0c1322);
+    transition: .2s;
+}
+
+.app:hover {
+    transform: translateY(-4px);
+    border-color: rgba(98,214,197,.5);
+}
+
+.app[hidden] {
+    display: none;
+}
+
+.app-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(98,214,197,.11);
+    color: var(--accent);
+    font-size: 21px;
+}
+
+.tag {
+    color: #9db2d0;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.app h3 {
+    margin: 17px 0 7px;
+    font-size: 17px;
+}
+
+.app p {
+    flex: 1;
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.launch {
+    display: block;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #07151a;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.launch:hover {
+    filter: brightness(1.1);
+}
+
+.launch.python {
+    color: #edf4ff;
+    background: #243a5c;
+    border: 1px solid rgba(130,171,231,.25);
+}
+
+.empty {
+    display: none;
+    padding: 25px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    text-align: center;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 25px 0 35px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+footer strong {
+    color: var(--text);
+}
+
+@media(max-width: 600px) {
+    header {
+        padding-top: 42px;
+    }
+
+    .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    footer {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="container">
+    <div class="topline">
+        <span class="dot"></span>
+        A COLLECTION OF USEFUL TOOLS
+    </div>
+
+    <h1>Simple Apps <span>by Py</span></h1>
+
+    <p class="intro">
+        A collection of browser-based tools and lightweight Python applications.
+        Choose an app, open it, and get started.
+    </p>
+</header>
+
+<main class="container">
+
+    <div class="toolbar">
+        <input
+            type="search"
+            class="search"
+            id="search"
+            placeholder="Search apps..."
+            aria-label="Search apps"
+        >
+        <span class="count" id="count"></span>
+    </div>
+
+    <!-- WEB APPS -->
+
+    <section>
+        <div class="section-head">
+            <h2>Web Apps</h2>
+            <p>Open directly in your browser</p>
+        </div>
+
+        <div class="grid" id="web-apps">
+
+            <article class="app" data-search="calculator maths arithmetic">
+                <div class="app-top"><span class="icon">＋</span><span class="tag">Web App</span></div>
+                <h3>Calculator</h3>
+                <p>Perform everyday mathematical calculations with a simple calculator.</p>
+                <a class="launch" href="Html/Calculator.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="cyber defence cybersecurity security">
+                <div class="app-top"><span class="icon">⌁</span><span class="tag">Web App</span></div>
+                <h3>Cyber Defence Center</h3>
+                <p>Explore a cybersecurity-themed dashboard and learning interface.</p>
+                <a class="launch" href="Html/Cyber%20defence%20center.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="flash cards study revision">
+                <div class="app-top"><span class="icon">▤</span><span class="tag">Web App</span></div>
+                <h3>Flash Cards</h3>
+                <p>Create question-and-answer cards for studying and revision.</p>
+                <a class="launch" href="Html/Flash%20card.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="homework tracker school assignments">
+                <div class="app-top"><span class="icon">✓</span><span class="tag">Web App</span></div>
+                <h3>Homework Tracker</h3>
+                <p>Organise school assignments and keep track of your work.</p>
+                <a class="launch" href="Html/Homework%20Tracker.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="ntg">
+                <div class="app-top"><span class="icon">✦</span><span class="tag">Web App</span></div>
+                <h3>NTG</h3>
+                <p>Open the NTG web tool.</p>
+                <a class="launch" href="Html/Ntg.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="random team generator groups">
+                <div class="app-top"><span class="icon">♧</span><span class="tag">Web App</span></div>
+                <h3>Random Team Generator</h3>
+                <p>Generate random teams or groups from a list of participants.</p>
+                <a class="launch" href="Html/Random%20team%20geneartor.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="attendance student school">
+                <div class="app-top"><span class="icon">▣</span><span class="tag">Web App</span></div>
+                <h3>Attendance</h3>
+                <p>Manage and review attendance records using a simple interface.</p>
+                <a class="launch" href="Html/attendence.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="backup dashboard">
+                <div class="app-top"><span class="icon">⤓</span><span class="tag">Web App</span></div>
+                <h3>Backup Dashboard</h3>
+                <p>Access backup-related tools and information.</p>
+                <a class="launch" href="Html/backup_dashboard.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="certificate generator">
+                <div class="app-top"><span class="icon">▧</span><span class="tag">Web App</span></div>
+                <h3>Certificate Generator</h3>
+                <p>Create certificates using a browser-based tool.</p>
+                <a class="launch" href="Html/certificate%20generator.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="dice roller random games">
+                <div class="app-top"><span class="icon">⚄</span><span class="tag">Web App</span></div>
+                <h3>Dice Roller</h3>
+                <p>Roll a virtual die for games and random choices.</p>
+                <a class="launch" href="Html/dice%20roller.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="finance tracker money budget expenses">
+                <div class="app-top"><span class="icon">₹</span><span class="tag">Web App</span></div>
+                <h3>Finance Tracker</h3>
+                <p>Record and review your income, spending, and finances.</p>
+                <a class="launch" href="Html/finace%20tracker.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="finance tracker 2.0 money budget">
+                <div class="app-top"><span class="icon">₹</span><span class="tag">Web App</span></div>
+                <h3>Finance Tracker 2.0</h3>
+                <p>Open the updated version of the finance-tracking tool.</p>
+                <a class="launch" href="Html/financetracker%202.0.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="internet speed test network">
+                <div class="app-top"><span class="icon">⌁</span><span class="tag">Web App</span></div>
+                <h3>Internet Speed Test</h3>
+                <p>Check your internet connection speed from the browser.</p>
+                <a class="launch" href="Html/internet%20speed%20test.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="logo maker design">
+                <div class="app-top"><span class="icon">◈</span><span class="tag">Web App</span></div>
+                <h3>Logo Maker Basic</h3>
+                <p>Create a simple logo design with the logo-making tool.</p>
+                <a class="launch" href="Html/logo%20maker%20basic.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="master key utility">
+                <div class="app-top"><span class="icon">⚿</span><span class="tag">Web App</span></div>
+                <h3>Master Key</h3>
+                <p>Open the Master Key utility.</p>
+                <a class="launch" href="Html/master%20key.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="notes notebook writing">
+                <div class="app-top"><span class="icon">✎</span><span class="tag">Web App</span></div>
+                <h3>Notes</h3>
+                <p>Write and organise quick notes in a simple workspace.</p>
+                <a class="launch" href="Html/notes.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="password generator passwords">
+                <div class="app-top"><span class="icon">⚿</span><span class="tag">Web App</span></div>
+                <h3>Password Generator</h3>
+                <p>Generate random passwords for your accounts.</p>
+                <a class="launch" href="Html/password%20generator.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="resume builder cv">
+                <div class="app-top"><span class="icon">▤</span><span class="tag">Web App</span></div>
+                <h3>Resume Builder</h3>
+                <p>Put together a resume using a browser-based tool.</p>
+                <a class="launch" href="Html/resume%20buider.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="school nav navigation">
+                <div class="app-top"><span class="icon">⌂</span><span class="tag">Web App</span></div>
+                <h3>School Nav</h3>
+                <p>Open the school navigation page and its shortcuts.</p>
+                <a class="launch" href="Html/school%20nav.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="study time timer focus">
+                <div class="app-top"><span class="icon">◷</span><span class="tag">Web App</span></div>
+                <h3>Study Time</h3>
+                <p>Use a study-time tool to support focused learning sessions.</p>
+                <a class="launch" href="Html/study%20time.html">Open App ↗</a>
+            </article>
+
+            <article class="app" data-search="unit converter measurement">
+                <div class="app-top"><span class="icon">⇄</span><span class="tag">Web App</span></div>
+                <h3>Unit Converter</h3>
+                <p>Convert between common measurement units quickly.</p>
+                <a class="launch" href="Html/unit%20converter.html">Open App ↗</a>
+            </article>
+
+        </div>
+
+        <div class="empty" id="web-empty">No matching web apps found.</div>
+    </section>
+
+    <!-- PYTHON APPS -->
+
+    <section>
+        <div class="section-head">
+            <h2>Python Apps</h2>
+            <p>Open the source files from the repository</p>
+        </div>
+
+        <div class="grid" id="python-apps">
+
+            <article class="app" data-search="pomodoro timer focus productivity break">
+                <div class="app-top"><span class="icon">◷</span><span class="tag">Python · Tkinter</span></div>
+                <h3>Pomodoro Timer</h3>
+                <p>Focus in timed work sessions with short and long breaks.</p>
+                <a class="launch python" href="Python/Pomodoro%20Timer.py">View Python File ↗</a>
+            </article>
+
+            <article class="app" data-search="mini kanban board tasks">
+                <div class="app-top"><span class="icon">▥</span><span class="tag">Python · Tkinter</span></div>
+                <h3>Mini Kanban Board</h3>
+                <p>Organise tasks across To Do, In Progress, and Done columns.</p>
+                <a class="launch python" href="Python/mini%20kanban%20board.py">View Python File ↗</a>
+            </article>
+
+            <article class="app" data-search="text case converter uppercase lowercase">
+                <div class="app-top"><span class="icon">Aa</span><span class="tag">Python · CLI</span></div>
+                <h3>Text Case Converter</h3>
+                <p>Convert text into uppercase, lowercase, camel, snake, and other cases.</p>
+                <a class="launch python" href="Python/text_case_converter.py">View Python File ↗</a>
+            </article>
+
+            <article class="app" data-search="word counter characters paragraphs">
+                <div class="app-top"><span class="icon">¶</span><span class="tag">Python · Tkinter</span></div>
+                <h3>Word Counter</h3>
+                <p>Count words, characters, lines, paragraphs, and reading time.</p>
+                <a class="launch python" href="Python/word_counter.py">View Python File ↗</a>
+            </article>
+
+        </div>
+
+        <div class="empty" id="python-empty">No matching Python apps found.</div>
+    </section>
+
+</main>
+
+<footer class="container">
+    <span><strong>Simple Apps by Py</strong> · A collection of useful tools</span>
+    <span>Made for learning, productivity, and everyday tasks.</span>
+</footer>
+
+<script>
+const search = document.getElementById("search");
+const count = document.getElementById("count");
+
+const sections = [
+    {
+        grid: document.getElementById("web-apps"),
+        empty: document.getElementById("web-empty")
+    },
+    {
+        grid: document.getElementById("python-apps"),
+        empty: document.getElementById("python-empty")
+    }
+];
+
+function filterApps() {
+    const query = search.value.trim().toLowerCase();
+    let total = 0;
+
+    sections.forEach(section => {
+        let visible = 0;
+
+        section.grid.querySelectorAll(".app").forEach(card => {
+            const content = (
+                card.dataset.search + " " + card.innerText
+            ).toLowerCase();
+
+            const match = content.includes(query);
+
+            card.hidden = !match;
+
+            if (match) visible++;
+        });
+
+        section.empty.style.display = visible ? "none" : "block";
+        total += visible;
+    });
+
+    count.textContent = total + (total === 1 ? " app" : " apps");
+}
+
+search.addEventListener("input", filterApps);
+filterApps();
+</script>
+
+</body>
+</html>
